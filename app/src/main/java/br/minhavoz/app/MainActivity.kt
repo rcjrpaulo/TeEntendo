@@ -54,7 +54,16 @@ import kotlin.math.min
 class MainActivity : Activity() {
 
     private lateinit var store: CardStore
-    private lateinit var cards: MutableList<Card>
+    private lateinit var buttonCards: MutableList<Card>
+    private lateinit var phraseCards: MutableList<Card>
+    /** 0 = Botões, 1 = Frases */
+    private var tab = 0
+    private val cards: MutableList<Card> get() = if (tab == 0) buttonCards else phraseCards
+    private val sentence = mutableListOf<Card>()
+    private lateinit var tabButtons: List<TextView>
+    private lateinit var sentenceRow: LinearLayout
+    private lateinit var sentenceChips: LinearLayout
+    private lateinit var sentenceScroll: HorizontalScrollView
     private lateinit var grid: GridView
     private lateinit var adapter: CardAdapter
     private lateinit var topBar: LinearLayout
@@ -88,7 +97,9 @@ class MainActivity : Activity() {
             window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         store = CardStore(this)
-        cards = store.load()
+        buttonCards = store.load(CardStore.KEY_BUTTONS)
+        phraseCards = store.load(CardStore.KEY_PHRASES)
+        tab = settings.getInt("tab", 0)
         buildUi()
         initTts()
     }
@@ -144,6 +155,43 @@ class MainActivity : Activity() {
 
         root.addView(topBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        // Abas
+        val tabsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabButtons = listOf("💬  Botões", "🧩  Frases").mapIndexed { i, title ->
+            TextView(this).apply {
+                text = title
+                textSize = 24f
+                gravity = Gravity.CENTER
+                setTypeface(typeface, Typeface.BOLD)
+                setOnClickListener { selectTab(i) }
+            }.also {
+                tabsRow.addView(it, LinearLayout.LayoutParams(0, dp(64), 1f).apply {
+                    if (i == 0) marginEnd = dp(8) else marginStart = dp(8)
+                })
+            }
+        }
+        root.addView(tabsRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+
+        // Faixa da frase (só na aba Frases)
+        sentenceRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(8), dp(8), dp(8))
+            background = rounded(Color.WHITE, dp(20).toFloat(), Color.parseColor("#9575CD"), dp(3))
+        }
+        sentenceChips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        sentenceScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(sentenceChips)
+            setOnClickListener { speakSentence() }
+        }
+        sentenceChips.setOnClickListener { speakSentence() }
+        sentenceRow.addView(sentenceScroll, LinearLayout.LayoutParams(0, dp(96), 1f))
+        sentenceRow.addView(actionButton("▶ Falar", "#2E7D32") { speakSentence() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(88)).apply { marginStart = dp(8) })
+        sentenceRow.addView(actionButton("⌫", "#EF6C00") { removeLastWord() }, LinearLayout.LayoutParams(dp(96), dp(88)).apply { marginStart = dp(8) })
+        sentenceRow.addView(actionButton("🗑", "#C62828") { clearSentence() }, LinearLayout.LayoutParams(dp(96), dp(88)).apply { marginStart = dp(8) })
+        root.addView(sentenceRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+
         grid = GridView(this).apply {
             horizontalSpacing = dp(16)
             verticalSpacing = dp(16)
@@ -163,6 +211,114 @@ class MainActivity : Activity() {
 
         setContentView(root)
         refreshTopBar()
+        refreshTabs()
+        refreshSentence()
+    }
+
+    private fun selectTab(i: Int) {
+        if (i == tab) return
+        tab = i
+        settings.edit().putInt("tab", i).apply()
+        stopSound()
+        refreshTabs()
+        relayoutGrid()
+        grid.setSelection(0)
+    }
+
+    private fun refreshTabs() {
+        tabButtons.forEachIndexed { i, b ->
+            val selected = i == tab
+            b.setTextColor(if (selected) Color.WHITE else Color.parseColor("#5D4037"))
+            b.background = rounded(
+                if (selected) Color.parseColor(if (i == 0) "#FB8C00" else "#7E57C2") else Color.parseColor("#F3E9D2"),
+                dp(18).toFloat(),
+            )
+        }
+        sentenceRow.visibility = if (tab == 1) View.VISIBLE else View.GONE
+        if (editMode) refreshTopBar()
+    }
+
+    private fun saveCards() = store.save(cards, if (tab == 0) CardStore.KEY_BUTTONS else CardStore.KEY_PHRASES)
+
+    // ---------------------------------------------------------------- Frase
+
+    private fun addWord(card: Card) {
+        sentence.add(card)
+        refreshSentence()
+    }
+
+    private fun removeLastWord() {
+        if (sentence.isNotEmpty()) sentence.removeAt(sentence.size - 1)
+        stopSound()
+        refreshSentence()
+    }
+
+    private fun clearSentence() {
+        sentence.clear()
+        stopSound()
+        refreshSentence()
+    }
+
+    private fun refreshSentence() {
+        sentenceChips.removeAllViews()
+        if (sentence.isEmpty()) {
+            sentenceChips.addView(TextView(this).apply {
+                text = "Toque nas palavras para montar a frase"
+                textSize = 22f
+                setTextColor(Color.parseColor("#9E9E9E"))
+            })
+            return
+        }
+        sentence.forEach { card ->
+            val chip = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(4), dp(14), dp(4))
+                background = rounded(card.color, dp(16).toFloat(), darker(card.color), dp(2))
+                setOnClickListener { speakSentence() }
+            }
+            chip.addView(visualFor(card.id, card.emoji, dp(110)), LinearLayout.LayoutParams(dp(56), dp(56)))
+            chip.addView(TextView(this).apply {
+                text = card.label
+                textSize = 26f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.parseColor("#212121"))
+                setPadding(dp(6), 0, 0, 0)
+            })
+            sentenceChips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(80)).apply { marginEnd = dp(8) })
+        }
+        sentenceScroll.post { sentenceScroll.fullScroll(View.FOCUS_RIGHT) }
+    }
+
+    /** Speaks the whole sentence: one natural TTS utterance, or word by word when some word has a recorded voice. */
+    private fun speakSentence() {
+        if (sentence.isEmpty()) return
+        val words = sentence.toList()
+        spokenView.text = words.joinToString(" ") { it.spokenText }
+        if (words.none { store.audioFile(it.id).exists() }) {
+            speakText(words.joinToString(" ") { it.spokenText })
+            return
+        }
+        stopSound()
+        val token = seqToken
+        fun step(i: Int) {
+            if (token != seqToken || i >= words.size) return
+            val c = words[i]
+            val f = store.audioFile(c.id)
+            if (f.exists()) playRaw(f) { step(i + 1) } else speakRaw(c.spokenText) { step(i + 1) }
+        }
+        step(0)
+    }
+
+    private fun actionButton(text: String, color: String, onClick: () -> Unit) = TextView(this).apply {
+        this.text = text
+        textSize = 28f
+        gravity = Gravity.CENTER
+        setTypeface(typeface, Typeface.BOLD)
+        setTextColor(Color.WHITE)
+        setPadding(dp(20), 0, dp(20), 0)
+        background = rounded(Color.parseColor(color), dp(18).toFloat())
+        setOnClickListener { onClick() }
     }
 
     /** Fit two rows on screen in landscape (three in portrait); more cards scroll. */
@@ -172,10 +328,18 @@ class MainActivity : Activity() {
         if (w == 0 || h == 0) return
         val landscape = w > h
         val count = adapter.count
-        val cols = if (landscape) min(4, max(2, count)) else 3
-        val rowsNeeded = max(1, ceil(count / cols.toDouble()).toInt())
-        val maxRows = if (landscape) 2 else 3
-        val rows = if (rowsNeeded <= 1) 2 else maxRows
+        val rows: Int
+        val cols: Int
+        if (tab == 1) {
+            cols = if (landscape) 6 else 4
+            rows = if (landscape) 3 else 5
+        } else {
+            cols = if (landscape) min(4, max(2, count)) else 3
+            val rowsNeeded = max(1, ceil(count / cols.toDouble()).toInt())
+            rows = if (rowsNeeded <= 1) 2 else if (landscape) 2 else 3
+        }
+        grid.horizontalSpacing = dp(if (tab == 1) 12 else 16)
+        grid.verticalSpacing = dp(if (tab == 1) 12 else 16)
         grid.numColumns = cols
         cardHeight = (h - grid.verticalSpacing * (rows - 1)) / rows
         adapter.notifyDataSetChanged()
@@ -241,7 +405,7 @@ class MainActivity : Activity() {
             lockButton.textSize = 26f
             lockButton.setTextColor(Color.WHITE)
             lockButton.background = rounded(Color.parseColor("#2E7D32"), dp(16).toFloat())
-            spokenView.text = "✏️ Editando botões"
+            spokenView.text = if (tab == 1) "✏️ Editando palavras" else "✏️ Editando botões"
             spokenView.setTextColor(Color.parseColor("#E65100"))
         } else {
             lockButton.text = "🔒"
@@ -263,6 +427,7 @@ class MainActivity : Activity() {
         view.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).withEndAction {
             view.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
         }.start()
+        if (tab == 1) addWord(card)
         spokenView.text = listOf(card.emoji.takeIf { !store.imageFile(card.id).exists() } ?: "", card.spokenText)
             .filter { it.isNotBlank() }.joinToString("  ")
         speak(card)
@@ -305,7 +470,7 @@ class MainActivity : Activity() {
             if (card == null) {
                 frame.background = rounded(Color.parseColor("#FFFDF7"), dp(28).toFloat(), Color.parseColor("#BCAAA4"), dp(3), dashed = true)
                 frame.addView(TextView(this@MainActivity).apply {
-                    text = "＋\nNovo botão"
+                    text = if (tab == 1) "＋\nNova palavra" else "＋\nNovo botão"
                     gravity = Gravity.CENTER
                     setTextColor(Color.parseColor("#6D4C41"))
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.12f)
@@ -373,6 +538,15 @@ class MainActivity : Activity() {
             if (status == TextToSpeech.SUCCESS) {
                 val r = tts?.setLanguage(Locale("pt", "BR"))
                 tts?.setSpeechRate(0.85f)
+                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        val cb = utteranceId?.let { utteranceCallbacks.remove(it) } ?: return
+                        runOnUiThread { cb() }
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) { onDone(utteranceId) }
+                })
                 ttsReady = true
                 if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                     Toast.makeText(this, "Voz em português não instalada. Abra Configurações > Saída de texto para fala e instale Português (Brasil).", Toast.LENGTH_LONG).show()
@@ -383,7 +557,13 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Bumped on every stop so a sentence being spoken word by word stops too. */
+    private var seqToken = 0
+    private val utteranceCallbacks = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
+
     private fun stopSound() {
+        seqToken++
+        utteranceCallbacks.clear()
         tts?.stop()
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
@@ -400,20 +580,36 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Carregando voz…", Toast.LENGTH_SHORT).show()
             return
         }
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        speakRaw(text, null)
+    }
+
+    private fun speakRaw(text: String, onDone: (() -> Unit)?) {
+        if (!ttsReady) return
+        val id = UUID.randomUUID().toString()
+        if (onDone != null) utteranceCallbacks[id] = onDone
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
     }
 
     private fun playFile(file: File) {
         stopSound()
+        playRaw(file, null)
+    }
+
+    private fun playRaw(file: File, onDone: (() -> Unit)?) {
         try {
             player = MediaPlayer().apply {
                 setDataSource(file.absolutePath)
-                setOnCompletionListener { it.release(); if (player === it) player = null }
+                setOnCompletionListener {
+                    it.release()
+                    if (player === it) player = null
+                    onDone?.invoke()
+                }
                 prepare()
                 start()
             }
         } catch (e: Exception) {
             Toast.makeText(this, "Não consegui tocar a gravação", Toast.LENGTH_SHORT).show()
+            onDone?.invoke()
         }
     }
 
@@ -819,7 +1015,7 @@ class MainActivity : Activity() {
             if (i < 0 || j !in cards.indices) return
             cards.removeAt(i)
             cards.add(j, card)
-            store.save(cards)
+            saveCards()
             adapter.notifyDataSetChanged()
             Toast.makeText(this@MainActivity, "Agora é o ${j + 1}º botão", Toast.LENGTH_SHORT).show()
         }
@@ -853,8 +1049,9 @@ class MainActivity : Activity() {
             } else {
                 cards.add(Card(id = id, label = text, phrase = phrase, emoji = emoji, color = color))
             }
-            store.save(cards)
+            saveCards()
             relayoutGrid()
+            refreshSentence()
             dialog.dismiss()
         }
 
@@ -865,9 +1062,10 @@ class MainActivity : Activity() {
                 .setPositiveButton("Excluir") { _, _ ->
                     stopRecording(keep = false)
                     cards.remove(card)
+                    if (sentence.removeAll { it.id == card.id }) refreshSentence()
                     store.deleteFiles(card.id)
                     bitmapCache.remove(store.imageFile(card.id).absolutePath)
-                    store.save(cards)
+                    saveCards()
                     relayoutGrid()
                     dialog.dismiss()
                 }

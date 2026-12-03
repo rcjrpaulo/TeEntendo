@@ -5,6 +5,7 @@ App Android de comunicação (prancha de CAA) para tablet — feito para o Xiaom
 Botões grandes com imagem + texto; ao tocar, o tablet fala a frase (voz do Android em pt-BR ou uma gravação própria).
 
 ## Funcionalidades
+- Duas abas: **Botões** (mensagens prontas) e **Frases** (palavras básicas para montar frases: toque nas palavras, ▶ Falar diz a frase toda, ⌫ apaga a última, 🗑 limpa)
 - Botões padrão: Sim, Não, Banheiro, Dor, Dormir, Sair, Entrar
 - Modo edição (segurar o 🔒 por 2 s): adicionar, editar, excluir e reordenar botões
 - Por botão: texto, frase falada, emoji ou foto da galeria, cor, voz gravada

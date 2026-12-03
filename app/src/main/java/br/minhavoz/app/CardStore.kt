@@ -33,6 +33,11 @@ object Palette {
 }
 
 class CardStore(private val context: Context) {
+    companion object {
+        const val KEY_BUTTONS = "list"
+        const val KEY_PHRASES = "phrases"
+    }
+
     private val prefs = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
 
     val imagesDir: File = File(context.filesDir, "images").apply { mkdirs() }
@@ -43,8 +48,10 @@ class CardStore(private val context: Context) {
     fun audioFile(id: String) = File(audioDir, "$id.m4a")
     fun tempAudioFile(id: String) = File(audioDir, "$id.tmp.m4a")
 
-    fun load(): MutableList<Card> {
-        val raw = prefs.getString("list", null) ?: return defaults()
+    /** `list` holds the single buttons tab (kept for compatibility); `phrases` holds the words of the Frases tab. */
+    fun load(key: String = KEY_BUTTONS): MutableList<Card> {
+        val fallback = { if (key == KEY_PHRASES) phraseDefaults() else defaults() }
+        val raw = prefs.getString(key, null) ?: return fallback()
         return try {
             val arr = JSONArray(raw)
             MutableList(arr.length()) { i ->
@@ -58,11 +65,11 @@ class CardStore(private val context: Context) {
                 )
             }
         } catch (e: Exception) {
-            defaults()
+            fallback()
         }
     }
 
-    fun save(cards: List<Card>) {
+    fun save(cards: List<Card>, key: String = KEY_BUTTONS) {
         val arr = JSONArray()
         cards.forEach {
             arr.put(
@@ -74,11 +81,41 @@ class CardStore(private val context: Context) {
                     .put("color", it.color)
             )
         }
-        prefs.edit().putString("list", arr.toString()).apply()
+        prefs.edit().putString(key, arr.toString()).apply()
     }
 
     fun deleteFiles(id: String) {
         listOf(imageFile(id), tempImageFile(id), audioFile(id), tempAudioFile(id)).forEach { it.delete() }
+    }
+
+    /** Core words for building sentences; colours follow a Fitzgerald-style key (people yellow, actions green, things orange, social pink, "no" red). */
+    private fun phraseDefaults(): MutableList<Card> {
+        val pessoa = 0xFFFFF59D.toInt()
+        val acao = 0xFFC8E6C9.toInt()
+        val coisa = 0xFFFFE0B2.toInt()
+        val social = 0xFFF8BBD0.toInt()
+        val descr = 0xFFBBDEFB.toInt()
+        val nao = 0xFFFFCDD2.toInt()
+        return mutableListOf(
+            Card(label = "Eu", emoji = "🙋", color = pessoa),
+            Card(label = "Você", emoji = "👉", color = pessoa),
+            Card(label = "Mamãe", emoji = "👩", color = pessoa),
+            Card(label = "Papai", emoji = "👨", color = pessoa),
+            Card(label = "Quero", emoji = "🤲", color = acao),
+            Card(label = "Não quero", emoji = "🙅", color = nao),
+            Card(label = "Gosto", emoji = "😍", color = acao),
+            Card(label = "Comer", emoji = "🍽️", color = acao),
+            Card(label = "Beber", emoji = "🥤", color = acao),
+            Card(label = "Brincar", emoji = "🧸", color = acao),
+            Card(label = "Ir", emoji = "🚶", color = acao),
+            Card(label = "Parar", emoji = "🛑", color = acao),
+            Card(label = "Mais", emoji = "➕", color = descr),
+            Card(label = "Acabou", emoji = "✅", color = descr),
+            Card(label = "De novo", emoji = "🔁", color = descr),
+            Card(label = "Água", emoji = "💧", color = coisa),
+            Card(label = "Ajuda", emoji = "🤝", color = social),
+            Card(label = "Por favor", emoji = "🙏", color = social),
+        )
     }
 
     private fun defaults(): MutableList<Card> {
