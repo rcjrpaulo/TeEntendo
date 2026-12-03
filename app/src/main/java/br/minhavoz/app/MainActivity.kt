@@ -3,6 +3,7 @@ package br.minhavoz.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.ActivityManager
 import android.app.NotificationManager
 import android.provider.Settings
 import android.content.Intent
@@ -60,6 +61,7 @@ class MainActivity : Activity() {
     private lateinit var spokenView: TextView
     private lateinit var lockButton: TextView
     private lateinit var focusButton: TextView
+    private lateinit var pinButton: TextView
 
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val settings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
@@ -128,6 +130,14 @@ class MainActivity : Activity() {
             visibility = View.GONE
             setOnClickListener { toggleFocus() }
         }
+        pinButton = TextView(this).apply {
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setPadding(dp(16), 0, dp(16), 0)
+            visibility = View.GONE
+            setOnClickListener { togglePin() }
+        }
+        topBar.addView(pinButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
         topBar.addView(focusButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
         topBar.addView(lockButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)))
         setupLockButton()
@@ -217,6 +227,11 @@ class MainActivity : Activity() {
 
     private fun refreshTopBar() {
         focusButton.visibility = if (editMode) View.VISIBLE else View.GONE
+        pinButton.visibility = if (editMode) View.VISIBLE else View.GONE
+        val pinned = isPinned()
+        pinButton.text = if (pinned) "🔓 Destravar app" else "📌 Travar app"
+        pinButton.setTextColor(if (pinned) Color.WHITE else Color.parseColor("#3E2723"))
+        pinButton.background = rounded(if (pinned) Color.parseColor("#C62828") else Color.parseColor("#EEEEEE"), dp(16).toFloat())
         val on = focusEnabled() && hasDndAccess()
         focusButton.text = if (on) "🔕 Sem notificações: LIGADO" else "🔔 Sem notificações: DESLIGADO"
         focusButton.setTextColor(if (on) Color.WHITE else Color.parseColor("#3E2723"))
@@ -403,6 +418,33 @@ class MainActivity : Activity() {
     }
 
     // ---------------------------------------------------------------- Sem notificações (Não perturbe)
+
+    // ---------------------------------------------------------------- Travar app (fixar tela)
+
+    private fun isPinned(): Boolean {
+        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        return if (Build.VERSION.SDK_INT >= 23) am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+        else @Suppress("DEPRECATION") am.isInLockTaskMode
+    }
+
+    /** Pins the app (Android screen pinning) so the child can't leave it; unpinning is only offered in edit mode. */
+    private fun togglePin() {
+        if (isPinned()) {
+            runCatching { stopLockTask() }
+            Toast.makeText(this, "App destravado", Toast.LENGTH_SHORT).show()
+            handler.postDelayed({ refreshTopBar() }, 500)
+            return
+        }
+        exitEditMode()
+        try {
+            startLockTask()
+            Toast.makeText(this, "App travado. Para destravar: segure o 🔒 e toque em Destravar", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Ative \"Fixar apps\" nas configurações de segurança do tablet e tente de novo", Toast.LENGTH_LONG).show()
+            runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+        }
+        handler.postDelayed({ refreshTopBar() }, 1500)
+    }
 
     private fun focusEnabled() = settings.getBoolean("focus", false)
 

@@ -9,6 +9,7 @@ Botões grandes com imagem + texto; ao tocar, o tablet fala a frase (voz do Andr
 - Modo edição (segurar o 🔒 por 2 s): adicionar, editar, excluir e reordenar botões
 - Por botão: texto, frase falada, emoji ou foto da galeria, cor, voz gravada
 - "Sem notificações": liga o Não perturbe só enquanto o app está aberto
+- "Travar app": fixa o app na tela (Início/Voltar/recentes bloqueados); destravar só pelo modo edição
 - Tela cheia, paisagem fixa, tela sempre ligada, "voltar" desativado fora da edição
 
 ## Build
