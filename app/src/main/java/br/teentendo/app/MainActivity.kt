@@ -68,8 +68,14 @@ class MainActivity : Activity() {
     private val cards: MutableList<Card?> get() = folderPath.lastOrNull()?.children ?: rootSlots
     /** Inside a folder, grid position 0 is always the "Voltar" button. */
     private val offset: Int get() = if (folderPath.isEmpty()) 0 else 1
-    private fun gridCols() = if (tab == 1) 7 else 4
-    private fun gridRows() = if (tab == 1) 3 else 2
+    /** Celular (largura menor que 600dp): tela em pé e grade reorganizada com as mesmas casas. */
+    private var compact = false
+    private fun gridCols() = if (compact) (if (tab == 1) 3 else 2) else (if (tab == 1) 7 else 4)
+    private fun gridRows() = if (compact) (if (tab == 1) 7 else 4) else (if (tab == 1) 3 else 2)
+    /** dp que muda entre tablet e celular. */
+    private fun dpc(tablet: Int, phone: Int) = dp(if (compact) phone else tablet)
+    private fun spc(tablet: Float, phone: Float) = if (compact) phone else tablet
+    private lateinit var editBar: LinearLayout
     private val sentence = mutableListOf<Card>()
     private lateinit var tabButtons: List<TextView>
     private lateinit var sentenceRow: LinearLayout
@@ -104,7 +110,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        compact = resources.configuration.smallestScreenWidthDp < 600
+        requestedOrientation = if (compact) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         if (Build.VERSION.SDK_INT >= 28) {
             window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
@@ -123,23 +131,23 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bgColor)
-            setPadding(dp(16), dp(12), dp(16), dp(16))
+            if (compact) setPadding(dp(8), dp(8), dp(8), dp(8)) else setPadding(dp(16), dp(12), dp(16), dp(16))
         }
 
         topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(6), dp(8), dp(6))
+            setPadding(dpc(20, 12), dp(6), dpc(8, 4), dp(6))
             background = rounded(Color.WHITE, dp(20).toFloat(), Color.parseColor("#E0D6C0"))
         }
         spokenView = TextView(this).apply {
-            textSize = 40f
+            textSize = spc(40f, 26f)
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.parseColor("#3E2723"))
             maxLines = 1
             text = ""
         }
-        topBar.addView(spokenView, LinearLayout.LayoutParams(0, dp(84), 1f).apply { gravity = Gravity.CENTER_VERTICAL })
+        topBar.addView(spokenView, LinearLayout.LayoutParams(0, dpc(84, 56), 1f).apply { gravity = Gravity.CENTER_VERTICAL })
         spokenView.gravity = Gravity.CENTER_VERTICAL
 
         lockButton = TextView(this).apply {
@@ -171,36 +179,48 @@ class MainActivity : Activity() {
             contentDescription = "Sobre o app"
             setOnClickListener { showAbout() }
         }
-        topBar.addView(aboutButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
-        topBar.addView(pinButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
-        topBar.addView(focusButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
-        topBar.addView(lockButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)))
+        editBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
+        if (compact) {
+            // No celular não cabe tudo numa linha: os botões do modo edição vão para uma faixa embaixo.
+            listOf(focusButton, pinButton, aboutButton).forEach { it.textSize = 16f; it.setPadding(dp(8), 0, dp(8), 0) }
+            editBar.addView(pinButton, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) })
+            editBar.addView(focusButton, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) })
+            editBar.addView(aboutButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)))
+            lockButton.setPadding(dp(10), 0, dp(10), 0)
+            topBar.addView(lockButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)))
+        } else {
+            topBar.addView(aboutButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
+            topBar.addView(pinButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
+            topBar.addView(focusButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
+            topBar.addView(lockButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)))
+        }
         setupLockButton()
 
         root.addView(topBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(editBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         // Abas
         val tabsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         tabButtons = listOf("💬  Botões", "🧩  Frases").mapIndexed { i, title ->
             TextView(this).apply {
                 text = title
-                textSize = 24f
+                textSize = spc(24f, 18f)
                 gravity = Gravity.CENTER
                 setTypeface(typeface, Typeface.BOLD)
                 setOnClickListener { selectTab(i) }
             }.also {
-                tabsRow.addView(it, LinearLayout.LayoutParams(0, dp(64), 1f).apply {
+                tabsRow.addView(it, LinearLayout.LayoutParams(0, dpc(64, 48), 1f).apply {
                     if (i == 0) marginEnd = dp(8) else marginStart = dp(8)
                 })
             }
         }
-        root.addView(tabsRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        root.addView(tabsRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dpc(12, 8) })
 
         // Faixa da frase (só na aba Frases)
         sentenceRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(8), dp(8), dp(8))
+            if (compact) setPadding(dp(8), dp(4), dp(4), dp(4)) else setPadding(dp(12), dp(8), dp(8), dp(8))
             background = rounded(Color.WHITE, dp(20).toFloat(), Color.parseColor("#9575CD"), dp(3))
         }
         sentenceChips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -210,11 +230,13 @@ class MainActivity : Activity() {
             setOnClickListener { speakSentence() }
         }
         sentenceChips.setOnClickListener { speakSentence() }
-        sentenceRow.addView(sentenceScroll, LinearLayout.LayoutParams(0, dp(96), 1f))
-        sentenceRow.addView(actionButton("▶ Falar", "#2E7D32") { speakSentence() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(88)).apply { marginStart = dp(8) })
-        sentenceRow.addView(actionButton("⌫", "#EF6C00") { removeLastWord() }, LinearLayout.LayoutParams(dp(96), dp(88)).apply { marginStart = dp(8) })
-        sentenceRow.addView(actionButton("🗑", "#C62828") { clearSentence() }, LinearLayout.LayoutParams(dp(96), dp(88)).apply { marginStart = dp(8) })
-        root.addView(sentenceRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        val btnH = dpc(88, 56)
+        val gap = dpc(8, 6)
+        sentenceRow.addView(sentenceScroll, LinearLayout.LayoutParams(0, dpc(96, 64), 1f))
+        sentenceRow.addView(actionButton(if (compact) "▶" else "▶ Falar", "#2E7D32") { speakSentence() }, LinearLayout.LayoutParams(if (compact) dp(64) else ViewGroup.LayoutParams.WRAP_CONTENT, btnH).apply { marginStart = gap })
+        sentenceRow.addView(actionButton("⌫", "#EF6C00") { removeLastWord() }, LinearLayout.LayoutParams(dpc(96, 52), btnH).apply { marginStart = gap })
+        sentenceRow.addView(actionButton("🗑", "#C62828") { clearSentence() }, LinearLayout.LayoutParams(dpc(96, 52), btnH).apply { marginStart = gap })
+        root.addView(sentenceRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dpc(12, 8) })
 
         grid = GridView(this).apply {
             horizontalSpacing = dp(16)
@@ -227,7 +249,7 @@ class MainActivity : Activity() {
         adapter = CardAdapter()
         grid.adapter = adapter
         grid.setOnItemClickListener { _, view, position, _ -> onCardTap(view, position) }
-        root.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(16) })
+        root.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dpc(16, 8) })
 
         grid.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r - l != or - ol || b - t != ob - ot) grid.post { relayoutGrid() }
@@ -312,8 +334,8 @@ class MainActivity : Activity() {
         sentenceChips.removeAllViews()
         if (sentence.isEmpty()) {
             sentenceChips.addView(TextView(this).apply {
-                text = "Toque nas palavras para montar a frase"
-                textSize = 22f
+                text = if (compact) "Toque nas palavras" else "Toque nas palavras para montar a frase"
+                textSize = spc(22f, 16f)
                 setTextColor(Color.parseColor("#9E9E9E"))
             })
             return
@@ -322,19 +344,19 @@ class MainActivity : Activity() {
             val chip = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(10), dp(4), dp(14), dp(4))
+                setPadding(dpc(10, 6), dp(4), dpc(14, 10), dp(4))
                 background = rounded(card.color, dp(16).toFloat(), darker(card.color), dp(2))
                 setOnClickListener { speakSentence() }
             }
-            chip.addView(visualFor(card.id, card.emoji, dp(110)), LinearLayout.LayoutParams(dp(56), dp(56)))
+            chip.addView(visualFor(card.id, card.emoji, dp(110)), LinearLayout.LayoutParams(dpc(56, 36), dpc(56, 36)))
             chip.addView(TextView(this).apply {
                 text = card.label
-                textSize = 26f
+                textSize = spc(26f, 18f)
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(Color.parseColor("#212121"))
                 setPadding(dp(6), 0, 0, 0)
             })
-            sentenceChips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(80)).apply { marginEnd = dp(8) })
+            sentenceChips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dpc(80, 54)).apply { marginEnd = dpc(8, 6) })
         }
         sentenceScroll.post { sentenceScroll.fullScroll(View.FOCUS_RIGHT) }
     }
@@ -361,24 +383,25 @@ class MainActivity : Activity() {
 
     private fun actionButton(text: String, color: String, onClick: () -> Unit) = TextView(this).apply {
         this.text = text
-        textSize = 28f
+        textSize = spc(28f, 22f)
         gravity = Gravity.CENTER
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(Color.WHITE)
-        setPadding(dp(20), 0, dp(20), 0)
+        setPadding(dpc(20, 4), 0, dpc(20, 4), 0)
         background = rounded(Color.parseColor(color), dp(18).toFloat())
         setOnClickListener { onClick() }
     }
 
-    /** Fixed grid per tab (4x2 Botões, 7x3 Frases); extra rows scroll. */
+    /** Fixed grid per tab (tablet 4x2 Botões, 7x3 Frases; celular 2x4 e 3x7); extra rows scroll. */
     private fun relayoutGrid() {
         val w = grid.width
         val h = grid.height
         if (w == 0 || h == 0) return
         val cols = gridCols()
         val rows = gridRows()
-        grid.horizontalSpacing = dp(if (tab == 1) 12 else 16)
-        grid.verticalSpacing = dp(if (tab == 1) 12 else 16)
+        val spacing = if (compact) 8 else if (tab == 1) 12 else 16
+        grid.horizontalSpacing = dp(spacing)
+        grid.verticalSpacing = dp(spacing)
         grid.numColumns = cols
         cardHeight = (h - grid.verticalSpacing * (rows - 1)) / rows
         adapter.notifyDataSetChanged()
@@ -432,17 +455,19 @@ class MainActivity : Activity() {
         focusButton.visibility = if (editMode) View.VISIBLE else View.GONE
         pinButton.visibility = if (editMode) View.VISIBLE else View.GONE
         aboutButton.visibility = if (editMode) View.VISIBLE else View.GONE
+        editBar.visibility = if (editMode && compact) View.VISIBLE else View.GONE
         val pinned = isPinned()
         pinButton.text = if (pinned) "🔓 Destravar app" else "📌 Travar app"
         pinButton.setTextColor(if (pinned) Color.WHITE else Color.parseColor("#3E2723"))
         pinButton.background = rounded(if (pinned) Color.parseColor("#C62828") else Color.parseColor("#EEEEEE"), dp(16).toFloat())
         val on = focusEnabled() && hasDndAccess()
-        focusButton.text = if (on) "🔕 Sem notificações: LIGADO" else "🔔 Sem notificações: DESLIGADO"
+        focusButton.text = if (compact) (if (on) "🔕 Silêncio: SIM" else "🔔 Silêncio: NÃO")
+            else if (on) "🔕 Sem notificações: LIGADO" else "🔔 Sem notificações: DESLIGADO"
         focusButton.setTextColor(if (on) Color.WHITE else Color.parseColor("#3E2723"))
         focusButton.background = rounded(if (on) Color.parseColor("#5E35B1") else Color.parseColor("#EEEEEE"), dp(16).toFloat())
         if (editMode) {
             lockButton.text = "✔ Pronto"
-            lockButton.textSize = 26f
+            lockButton.textSize = spc(26f, 18f)
             lockButton.setTextColor(Color.WHITE)
             lockButton.background = rounded(Color.parseColor("#2E7D32"), dp(16).toFloat())
             spokenView.text = folderPath.lastOrNull()?.let { "✏️ Pasta: ${it.label}" }
@@ -450,7 +475,7 @@ class MainActivity : Activity() {
             spokenView.setTextColor(Color.parseColor("#E65100"))
         } else {
             lockButton.text = "🔒"
-            lockButton.textSize = 30f
+            lockButton.textSize = spc(30f, 24f)
             lockButton.background = null
             spokenView.setTextColor(Color.parseColor("#3E2723"))
             if (spokenView.text.startsWith("✏️")) spokenView.text = ""
@@ -521,7 +546,7 @@ class MainActivity : Activity() {
                 append("${getString(R.string.app_name)} — versão ${appVersion()}\n\n")
                 append("App gratuito de comunicação alternativa (CAA). Sem anúncios, sem compras e sem cadastro.\n\n")
                 append("PRIVACIDADE\n")
-                append("Botões, fotos e gravações ficam só neste tablet. O app não coleta nem envia dados pessoais. ")
+                append("Botões, fotos e gravações ficam só neste aparelho. O app não coleta nem envia dados pessoais. ")
                 append("A busca de símbolos envia apenas a palavra buscada ao ARASAAC para trazer as imagens.\n")
                 append("Política de privacidade: $PRIVACY_URL\n\n")
                 append("CRÉDITOS\n")
@@ -614,7 +639,7 @@ class MainActivity : Activity() {
             val col = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(10), dp(10), dp(10), dp(8))
+                if (compact) setPadding(dp(4), dp(4), dp(4), dp(4)) else setPadding(dp(10), dp(10), dp(10), dp(8))
             }
             col.addView(visualFor(card.id, card.emoji, h), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             col.addView(TextView(this@MainActivity).apply {
@@ -623,7 +648,7 @@ class MainActivity : Activity() {
                 maxLines = 1
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(Color.parseColor("#212121"))
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.14f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, h * (if (compact && tab == 1) 0.17f else 0.14f))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             frame.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
@@ -641,11 +666,11 @@ class MainActivity : Activity() {
             if (editMode) {
                 frame.addView(TextView(this@MainActivity).apply {
                     text = "✏️"
-                    textSize = 26f
-                    setPadding(dp(10), dp(6), dp(10), dp(6))
+                    textSize = spc(26f, 14f)
+                    if (compact) setPadding(dp(4), dp(2), dp(4), dp(2)) else setPadding(dp(10), dp(6), dp(10), dp(6))
                     background = rounded(Color.WHITE, dp(18).toFloat())
                 }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-                    setMargins(dp(8), dp(8), dp(8), dp(8))
+                    setMargins(dpc(8, 4), dpc(8, 4), dpc(8, 4), dpc(8, 4))
                 })
             }
             return frame
@@ -777,7 +802,7 @@ class MainActivity : Activity() {
             startLockTask()
             Toast.makeText(this, "App travado. Para destravar: segure o 🔒 e toque em Destravar", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
-            Toast.makeText(this, "Ative \"Fixar apps\" nas configurações de segurança do tablet e tente de novo", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Ative \"Fixar apps\" nas configurações de segurança do aparelho e tente de novo", Toast.LENGTH_LONG).show()
             runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
         }
         handler.postDelayed({ refreshTopBar() }, 1500)
@@ -921,16 +946,16 @@ class MainActivity : Activity() {
             currentEditor = this
             val content = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(24), dp(8), dp(24), dp(8))
+                setPadding(dpc(24, 12), dp(8), dpc(24, 12), dp(8))
             }
 
             // Pré-visualização + texto
             val head = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
             preview = FrameLayout(this@MainActivity)
-            head.addView(preview, LinearLayout.LayoutParams(dp(170), dp(170)))
+            head.addView(preview, LinearLayout.LayoutParams(dpc(170, 96), dpc(170, 96)))
             val texts = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(20), 0, 0, 0)
+                setPadding(dpc(20, 12), 0, 0, 0)
             }
             texts.addView(label("Texto do botão"))
             labelInput = EditText(this@MainActivity).apply {
@@ -969,18 +994,26 @@ class MainActivity : Activity() {
                 })
             }
             imgRow.addView(emojiInput, LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT))
-            imgRow.addView(button("🔎 Símbolos ARASAAC") { openSymbolSearch() })
-            imgRow.addView(button("🖼️ Foto da galeria") {
-                @Suppress("DEPRECATION")
-                startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQ_IMAGE)
-            })
             removePhotoButton = button("Remover foto") {
                 store.tempImageFile(id).delete()
                 imageState = FileState.REMOVED
                 refreshPreview()
             }
-            imgRow.addView(removePhotoButton)
-            content.addView(imgRow)
+            val imgButtons = listOf(
+                button("🔎 Símbolos ARASAAC") { openSymbolSearch() },
+                button("🖼️ Foto da galeria") {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQ_IMAGE)
+                },
+                removePhotoButton,
+            )
+            if (compact) {
+                content.addView(imgRow)
+                content.addView(buttonRows(imgButtons))
+            } else {
+                imgButtons.forEach { imgRow.addView(it) }
+                content.addView(imgRow)
+            }
 
             val emojiScroll = HorizontalScrollView(this@MainActivity)
             val emojiRow = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1013,17 +1046,17 @@ class MainActivity : Activity() {
             content.addView(section("Som"))
             audioStatus = TextView(this@MainActivity).apply { textSize = 16f; setTextColor(Color.DKGRAY) }
             content.addView(audioStatus)
-            val audioRow = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
-            audioRow.addView(button("▶ Ouvir") { previewSound() })
             recordButton = button("🎤 Gravar minha voz") { toggleRecording() }
-            audioRow.addView(recordButton)
-            audioRow.addView(button("Apagar gravação") {
-                stopRecording(keep = false)
-                store.tempAudioFile(id).delete()
-                audioState = FileState.REMOVED
-                refreshAudio()
-            })
-            content.addView(audioRow)
+            content.addView(buttonRows(listOf(
+                button("▶ Ouvir") { previewSound() },
+                recordButton,
+                button("Apagar gravação") {
+                    stopRecording(keep = false)
+                    store.tempAudioFile(id).delete()
+                    audioState = FileState.REMOVED
+                    refreshAudio()
+                },
+            )))
 
             // Pasta (só na aba Frases, no primeiro nível)
             if (original == null && tab == 1 && folderPath.isEmpty()) {
@@ -1045,12 +1078,12 @@ class MainActivity : Activity() {
             // Posição: cada botão tem sua casa; mover troca de lugar com a casa vizinha
             if (original != null) {
                 content.addView(section("Posição (troca de lugar com o vizinho)"))
-                val posRow = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
-                posRow.addView(button("◀ Esquerda") { move(-1) })
-                posRow.addView(button("Direita ▶") { move(+1) })
-                posRow.addView(button("▲ Cima") { move(-gridCols()) })
-                posRow.addView(button("Baixo ▼") { move(+gridCols()) })
-                content.addView(posRow)
+                content.addView(buttonRows(listOf(
+                    button("◀ Esquerda") { move(-1) },
+                    button("Direita ▶") { move(+1) },
+                    button("▲ Cima") { move(-gridCols()) },
+                    button("Baixo ▼") { move(+gridCols()) },
+                )))
             }
 
             refreshPreview()
@@ -1074,7 +1107,7 @@ class MainActivity : Activity() {
             }
             dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             dialog.show()
-            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.8).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * (if (compact) 0.95 else 0.8)).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
 
         private fun refreshPreview() {
@@ -1104,7 +1137,7 @@ class MainActivity : Activity() {
             audioStatus.text = when {
                 recorder != null -> "🔴 Gravando… fale agora e toque em Parar"
                 hasAudio() -> "Toca a voz gravada"
-                else -> "Usa a voz do tablet (leitor de texto)"
+                else -> "Usa a voz do aparelho (leitor de texto)"
             }
             recordButton.text = if (recorder != null) "⏹ Parar" else "🎤 Gravar minha voz"
         }
@@ -1259,7 +1292,7 @@ class MainActivity : Activity() {
         private fun openSymbolSearch() {
             val box = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(20), dp(8), dp(20), dp(8))
+                setPadding(dpc(20, 12), dp(8), dpc(20, 12), dp(8))
             }
             val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             val query = EditText(this@MainActivity).apply {
@@ -1273,7 +1306,7 @@ class MainActivity : Activity() {
             val ids = mutableListOf<Int>()
             val thumbs = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
             val results = GridView(this@MainActivity).apply {
-                numColumns = 5
+                numColumns = if (compact) 3 else 5
                 horizontalSpacing = dp(8)
                 verticalSpacing = dp(8)
                 stretchMode = GridView.STRETCH_COLUMN_WIDTH
@@ -1284,7 +1317,7 @@ class MainActivity : Activity() {
                 override fun getItemId(p: Int) = ids[p].toLong()
                 override fun getView(p: Int, convertView: View?, parent: ViewGroup?): View {
                     val iv = (convertView as? ImageView) ?: ImageView(this@MainActivity).apply {
-                        layoutParams = AbsListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(130))
+                        layoutParams = AbsListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dpc(130, 96))
                         scaleType = ImageView.ScaleType.FIT_CENTER
                         setPadding(dp(6), dp(6), dp(6), dp(6))
                         background = rounded(Color.WHITE, dp(12).toFloat(), Color.parseColor("#E0E0E0"))
@@ -1366,7 +1399,7 @@ class MainActivity : Activity() {
             }
             searchDialog.setOnDismissListener { pool.shutdown(); hideSystemBars() }
             searchDialog.show()
-            searchDialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.75).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+            searchDialog.window?.setLayout((resources.displayMetrics.widthPixels * (if (compact) 0.95 else 0.75)).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
             search()
         }
 
@@ -1395,6 +1428,23 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(Color.parseColor("#3E2723"))
         setPadding(0, dp(18), 0, dp(4))
+    }
+
+    /** Botões lado a lado no tablet; no celular, de dois em dois para caber na largura. */
+    private fun buttonRows(buttons: List<View>): View {
+        if (!compact) return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            buttons.forEach { addView(it) }
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            buttons.chunked(2).forEach { pair ->
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    pair.forEach { addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
+                })
+            }
+        }
     }
 
     private fun button(text: String, onClick: () -> Unit) = Button(this).apply {

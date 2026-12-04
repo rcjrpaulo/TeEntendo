@@ -1,8 +1,8 @@
 # Status do projeto: o que foi feito e o que falta
 
-**Última atualização:** 4 de dezembro de 2026, versão **1.8**
+**Última atualização:** 4 de dezembro de 2026, versão **1.9**
 
-O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comunicação alternativa (CAA) para tablets. Foi criado para ajudar uma criança autista a se comunicar e testado num Xiaomi Redmi Pad SE.
+O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comunicação alternativa (CAA) feito para tablets e que também funciona em celulares. Foi criado para ajudar uma criança autista a se comunicar e testado num Xiaomi Redmi Pad SE.
 
 ---
 
@@ -21,12 +21,13 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 | **1.6** | Pronto para a Play Store: novo nome **Te Entendo** (`br.teentendo.app`), Android 16 (targetSdk 36), só para tablets, tela **ℹ️ Sobre**, ícone adaptativo, assinatura de release. |
 | **1.7** | Links atualizados para o repositório renomeado (`rcjrpaulo/TeEntendo`). |
 | **1.8** | Nome antigo removido de todo lugar: pacote do código `br.teentendo.app`, pasta do projeto `~/te-entendo` e pasta das chaves `~/te-entendo-chaves`. |
+| **1.9** | **Também funciona em celular**: em pé, grade 2×4 (Botões) e 3×7 (Frases), mesmas casas e ordem do tablet; controles menores, faixa extra no modo edição, editor e busca de símbolos adaptados. O tablet continua igual. |
 
 ### Publicação na Play Store: preparação técnica
 - [x] targetSdk 36, a exigência da Play para apps novos desde 31/08/2026.
 - [x] Voltar bloqueado fora do modo edição (via `OnBackInvokedCallback`, obrigatório no Android 16).
 - [x] Orientação horizontal mantida em tablets com Android 16 ou mais novo (`PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY`).
-- [x] Só para tablets (`supports-screens`, 600dp ou mais): no celular a grade fica pequena demais.
+- [x] Tablets e celulares (`supports-screens` sem mínimo de tela); layout compacto quando a menor largura da tela é menor que 600dp. Capturas de celular em `docs/play-store/screenshots-celular/`.
 - [x] Tela **Sobre** com versão, privacidade, créditos ARASAAC e link do código.
 - [x] Ícone adaptativo; ícone da loja 512×512 e recurso gráfico 1024×500.
 - [x] Chave de upload criada:
@@ -62,7 +63,6 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 ### Melhorias sugeridas (ainda não pedidas)
 - [ ] **Backup e restauração dos botões**, exportando um arquivo. Isso permite passar as personalizações do "Minha Voz" antigo para o Te Entendo e trocar de tablet sem perder nada.
 - [ ] **Escolher a voz, a velocidade e o tom dentro do app.** Hoje a voz é a do Android e a velocidade é fixa.
-- [ ] Layout para celular, se um dia fizer sentido liberar para celulares.
 
 ---
 

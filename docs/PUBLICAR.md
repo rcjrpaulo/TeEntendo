@@ -113,9 +113,9 @@ Os textos prontos estão em [`docs/play-store/textos-da-loja.md`](play-store/tex
 | Ícone (512×512) | `docs/play-store/icone-512.png` |
 | Recurso gráfico (1024×500) | `docs/play-store/destaque-1024x500.png` |
 | Capturas de **tablet de 7"** e **de 10"** | `docs/play-store/screenshots/*.png` (1920×1200) |
-| Capturas de tela do **telefone**, se o Console exigir (mínimo 2) | os mesmos arquivos de `screenshots/` |
+| Capturas de tela do **telefone** (mínimo 2) | `docs/play-store/screenshots-celular/*.png` (1080×1920) |
 
-> O app é **só para tablets**: o manifesto pede tela de 600dp ou mais, e a Play não o oferece em celulares, onde os botões ficariam pequenos demais. Em **Alcance e dispositivos → Catálogo de dispositivos** confira se os celulares aparecem como "não compatíveis".
+> Desde a versão 1.9 o app funciona em **tablets e celulares**: no tablet fica na horizontal e no celular, em pé, com a grade reorganizada. Em **Alcance e dispositivos → Catálogo de dispositivos**, confira se celulares e tablets aparecem como compatíveis.
 
 ---
 

@@ -1,6 +1,6 @@
 # Te Entendo
 
-App Android **gratuito** de comunicação alternativa (prancha de CAA) para **tablets**. Foi criado e testado no **Xiaomi Redmi Pad SE**.
+App Android **gratuito** de comunicação alternativa (prancha de CAA), feito para **tablets** e que também funciona em **celulares**. Foi criado e testado no **Xiaomi Redmi Pad SE**.
 
 Não tem anúncios, compras nem cadastro, e não coleta dados. Veja a [política de privacidade](PRIVACIDADE.md).
 
@@ -237,11 +237,16 @@ Este recurso usa a **fixação de tela** do Android. Com o app travado, os botõ
 ## 12. Outros comportamentos
 
 - **Tela cheia:** as barras do Android ficam escondidas.
-- **Sempre na horizontal:** o app não gira a tela, nem no Android 16 ou mais novo.
-- **Só para tablets:** em celular os botões ficariam pequenos demais, então a Play Store não oferece o app para celulares.
+- **Sempre na horizontal no tablet:** o app não gira a tela, nem no Android 16 ou mais novo.
+- **No celular, sempre em pé:** a tela fica na vertical e a grade se reorganiza com as mesmas casas, na mesma ordem. Na aba Botões são 2 colunas × 4 linhas; na aba Frases, 3 colunas × 7 linhas. A frase montada mostra só os ícones ▶ ⌫ 🗑, e no modo edição os botões 📌, 🔔 e ℹ️ ficam numa faixa logo abaixo do topo (no celular, "Sem notificações" aparece como **Silêncio: SIM/NÃO**). Os botões "▲ Cima" e "Baixo ▼" do editor seguem a grade que está na tela.
+
+  | Botões no celular | Frases no celular |
+  |---|---|
+  | <img src="docs/img/18-celular-botoes.png" width="270"> | <img src="docs/img/18-celular-frases.png" width="270"> |
+
 - **Tela sempre ligada:** a tela não apaga enquanto o app está aberto.
 - **Botão Voltar desativado** fora do modo edição, para a criança não fechar o app sem querer.
-- **Tudo fica no tablet:** os botões, as fotos e as gravações ficam só no aparelho e nada é enviado para a internet. A única exceção é a busca de símbolos, que consulta o site do ARASAAC.
+- **Tudo fica no aparelho:** os botões, as fotos e as gravações ficam só no aparelho e nada é enviado para a internet. A única exceção é a busca de símbolos, que consulta o site do ARASAAC.
 
 ---
 

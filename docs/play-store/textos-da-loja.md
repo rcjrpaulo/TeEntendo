@@ -19,7 +19,7 @@ Prancha de comunicação alternativa com símbolos e voz. Grátis e sem anúncio
 ```
 Te Entendo é uma prancha de Comunicação Alternativa e Aumentativa (CAA) gratuita, feita para ajudar crianças autistas e outras pessoas com dificuldade na fala a se comunicarem.
 
-Botões grandes com imagem e texto. Ao tocar, o tablet fala a mensagem em voz alta. Feito para tablets Android.
+Botões grandes com imagem e texto. Ao tocar, o aparelho fala a mensagem em voz alta. Feito pensando em tablets Android, e também funciona no celular.
 
 ★ TOTALMENTE GRÁTIS
 Sem anúncios, sem compras, sem cadastro e sem coleta de dados. Tudo fica no seu aparelho.
@@ -59,7 +59,7 @@ Código aberto: github.com/rcjrpaulo/TeEntendo
 ## Notas da versão (primeira publicação)
 
 ```
-Primeira versão na Play Store: botões e frases com voz, pastas, símbolos ARASAAC, gravação de voz, travar app e modo sem notificações.
+Primeira versão na Play Store: botões e frases com voz, pastas, símbolos ARASAAC, gravação de voz, travar app e modo sem notificações. Funciona em tablets (horizontal) e celulares (em pé).
 ```
 
 ## Recomendações
