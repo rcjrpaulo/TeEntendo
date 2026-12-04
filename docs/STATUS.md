@@ -54,7 +54,8 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 
 ### Para publicar (precisa ser feito por você)
 - [ ] **Registrar o domínio `teentendo.com.br`** (registro.br), antes que alguém registre.
-- [ ] **Criar a conta de desenvolvedor** no Play Console: US$ 25 e verificação de identidade ([PUBLICAR.md, passo 1](PUBLICAR.md#1-criar-a-conta-de-desenvolvedor)).
+- [x] **Conta de desenvolvedor criada** em 04/12/2026: pessoal, `rcjrpaulo@gmail.com`, "Paulo R. Cardoso Apps", não comerciante, US$ 25 pagos, aparelho Android confirmado ([PUBLICAR.md, passo 1](PUBLICAR.md#1-criar-a-conta-de-desenvolvedor)).
+- [ ] **Aprovação da identidade** pela Google (documentos enviados em 04/12) e depois **verificação do telefone**. Só então o botão "Criar app" libera.
 - [ ] **Criar o app e preencher os formulários** com as respostas prontas ([passos 2 a 4](PUBLICAR.md#2-criar-o-app-no-console)).
 - [ ] **Teste fechado: 12 testadores por 14 dias seguidos** (obrigatório para conta pessoal nova). Juntar e-mails de familiares, amigos, pais e terapeutas.
 - [ ] Pedir **acesso à produção** e publicar.

@@ -31,9 +31,32 @@ Para gerar o pacote de envio:
 
 ## 1. Criar a conta de desenvolvedor
 
-1. Acesse https://play.google.com/console e crie uma conta **pessoal**.
-2. Pague a taxa única de **US$ 25** e faça a verificação de identidade (documento e telefone).
-3. Informe um **e-mail de contato**, que aparece na página do app. Pode ser um e-mail separado só para o app.
+> ✅ **Conta criada em 04/12/2026.**
+>
+> | | |
+> |---|---|
+> | Tipo | **Pessoal** (CPF), não organização |
+> | Conta Google dona | `rcjrpaulo@gmail.com` |
+> | Nome de desenvolvedor (público) | **Paulo R. Cardoso Apps** ("Paulo Cardoso" já era usado por outro desenvolvedor) |
+> | ID da conta | `7566081662326480354` |
+> | E-mail público do desenvolvedor | `paulocardosodeveloper@gmail.com` |
+> | Status de comerciante (DSA/UE) | **Não comerciante**: o endereço e o telefone não aparecem na loja |
+> | Taxa de US$ 25 | Paga |
+>
+> **Verificações:**
+> - [x] Aparelho Android (app Google Play Console no celular)
+> - [ ] Identidade (documentos enviados; aguardando a Google, chega e-mail quando terminar)
+> - [ ] Telefone de contato (só libera depois da identidade: Console → "Mais detalhes" → código por SMS)
+>
+> O botão **Criar app** só fica disponível depois dessas verificações.
+
+**Por que conta pessoal:** a conta de organização exige número D-U-N-S, e o cadastro D&B da empresa ainda tem o endereço antigo. Como o Te Entendo é grátis, a conta pessoal não expõe endereço. Apps pagos no futuro devem ir para uma conta de **organização** da empresa, depois de atualizar o endereço e o D-U-N-S. Se fizer sentido, o Te Entendo pode ser transferido para ela depois.
+
+Como foi feito, para referência:
+1. Em https://play.google.com/console, escolher **"Você"** (conta pessoal).
+2. Vincular o perfil de pagamentos (nome e endereço iguais aos do documento), informar o e-mail público e responder "Sobre você" e "Apps" (2 a 5 apps; categoria "Apps para crianças ou famílias").
+3. Aceitar os termos, pagar **US$ 25** e enviar a foto do documento.
+4. Na página inicial do Console: declarar **"Esta não é uma conta de comerciante"**, confirmar o aparelho Android pelo app Google Play Console e, depois da aprovação da identidade, verificar o telefone.
 
 > **Contas pessoais novas** precisam fazer um **teste fechado com pelo menos 12 pessoas, por 14 dias seguidos**, antes de poder publicar para todo mundo (passo 5).
 
