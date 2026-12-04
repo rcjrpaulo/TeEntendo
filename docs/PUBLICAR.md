@@ -74,7 +74,7 @@ Como foi feito, para referência:
 > | Público-alvo: todas as idades (fora do programa "Aprovado por Professores" por enquanto) | ✅ |
 > | Segurança dos dados (loja mostra "Nenhuma coleta de dados") | ✅ |
 > | Lista "Testadores Te Entendo" criada (3 de 12; feedback para o e-mail público) | 🟡 |
-> | Enviar a versão para revisão | ⏳ |
+> | Enviado para revisão em 04/12/2026 (14 mudanças; o Google diz até 7 dias) | ✅ |
 
 1. Clique em **Criar app** e preencha:
    - **Nome do app:** `Te Entendo: CAA para Autismo` (28 caracteres).
