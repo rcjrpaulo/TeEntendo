@@ -1,4 +1,4 @@
-package br.minhavoz.app
+package br.teentendo.app
 
 import android.Manifest
 import android.app.Activity

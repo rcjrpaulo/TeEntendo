@@ -11,7 +11,7 @@ Este é o passo a passo para publicar o app na Play Store como **app gratuito**,
 
 ## 0. Antes de tudo: a chave de assinatura
 
-A chave fica **fora do Git**, em `~/minha-voz-chaves/`:
+A chave fica **fora do Git**, em `~/te-entendo-chaves/`:
 
 - `upload-keystore.jks`: a chave de upload.
 - `keystore.properties`: as senhas (uma cópia também fica na raiz do projeto, ignorada pelo Git).

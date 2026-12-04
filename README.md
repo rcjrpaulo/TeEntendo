@@ -260,8 +260,8 @@ A assinatura de release lê `keystore.properties`, que fica **fora do Git**. Vej
 
 ### Código
 
-- `app/src/main/java/br/minhavoz/app/MainActivity.kt`: interface, fala, editor, busca ARASAAC, Não perturbe e fixação de tela.
-- `app/src/main/java/br/minhavoz/app/CardStore.kt`: modelo e persistência dos botões (JSON em SharedPreferences; fotos e áudios em `files/`), botões padrão e migração entre versões.
+- `app/src/main/java/br/teentendo/app/MainActivity.kt`: interface, fala, editor, busca ARASAAC, Não perturbe e fixação de tela.
+- `app/src/main/java/br/teentendo/app/CardStore.kt`: modelo e persistência dos botões (JSON em SharedPreferences; fotos e áudios em `files/`), botões padrão e migração entre versões.
 - `app/src/main/assets/arasaac/`: símbolos padrão que vêm com o app.
 - `docs/img/`: prints usados neste README.
 

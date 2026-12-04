@@ -1,6 +1,6 @@
 # Status do projeto: o que foi feito e o que falta
 
-**Última atualização:** 4 de dezembro de 2026, versão **1.7**
+**Última atualização:** 4 de dezembro de 2026, versão **1.8**
 
 O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comunicação alternativa (CAA) para tablets. Foi criado para ajudar uma criança autista a se comunicar e testado num Xiaomi Redmi Pad SE.
 
@@ -20,6 +20,7 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 | **1.5** | **Pastas** (Comidas, Sentimentos, Lugares, Pessoas, Brinquedos), **posições fixas** (excluir deixa a casa vazia) e **símbolos ARASAAC**, que já vêm no app e podem ser buscados no editor. |
 | **1.6** | Pronto para a Play Store: novo nome **Te Entendo** (`br.teentendo.app`), Android 16 (targetSdk 36), só para tablets, tela **ℹ️ Sobre**, ícone adaptativo, assinatura de release. |
 | **1.7** | Links atualizados para o repositório renomeado (`rcjrpaulo/TeEntendo`). |
+| **1.8** | Nome antigo removido de todo lugar: pacote do código `br.teentendo.app`, pasta do projeto `~/te-entendo` e pasta das chaves `~/te-entendo-chaves`. |
 
 ### Publicação na Play Store: preparação técnica
 - [x] targetSdk 36, a exigência da Play para apps novos desde 31/08/2026.
@@ -29,7 +30,7 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 - [x] Tela **Sobre** com versão, privacidade, créditos ARASAAC e link do código.
 - [x] Ícone adaptativo; ícone da loja 512×512 e recurso gráfico 1024×500.
 - [x] Chave de upload criada:
-  - fica fora do Git, em `~/minha-voz-chaves/`;
+  - fica fora do Git, em `~/te-entendo-chaves/`;
   - tem backup no Google Drive pessoal, em `apps/te-entendo-chaves/`.
 - [x] Pacote `.aab` assinado gerado e versão de release testada no emulador.
 - [x] [Política de privacidade](../PRIVACIDADE.md) publicada no repositório público.
@@ -69,8 +70,8 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 
 | O quê | Onde |
 |---|---|
-| Código | `app/src/main/java/br/minhavoz/app/`. O nome interno do código continua `br.minhavoz.app`. O identificador público do app é `br.teentendo.app`. |
+| Código | `app/src/main/java/br/teentendo/app/` (pacote `br.teentendo.app`, que é também o identificador do app na Play) |
 | Símbolos padrão | `app/src/main/assets/arasaac/` |
-| Chave de assinatura | `~/minha-voz-chaves/` (Mac) e Google Drive pessoal em `apps/te-entendo-chaves/` |
+| Chave de assinatura | `~/te-entendo-chaves/` (Mac) e Google Drive pessoal em `apps/te-entendo-chaves/` |
 | APK de teste | Google Drive pessoal, arquivo `TeEntendo-x.y.apk` |
 | Pacote da Play | `./gradlew bundleRelease` gera `app/build/outputs/bundle/release/app-release.aab` |
