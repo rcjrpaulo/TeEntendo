@@ -70,10 +70,10 @@ Como foi feito, para referência:
 > | Categoria **Educação** + e-mail e site de contato | ✅ |
 > | Página da loja: textos, ícone, destaque, 4 prints de celular e 6 de tablet (7" e 10") | ✅ |
 > | Teste fechado "Alpha": país **Brasil** + versão 10 (1.9) enviada como **rascunho** | ✅ |
-> | Classificação de conteúdo (IARC) | ⏳ |
-> | Público-alvo (depende da classificação) | ⏳ |
-> | Segurança dos dados (rascunho pronto; só salva depois do público-alvo) | ⏳ |
-> | Lista de 12+ testadores | ⏳ |
+> | Classificação de conteúdo (IARC): **Livre** | ✅ |
+> | Público-alvo: todas as idades (fora do programa "Aprovado por Professores" por enquanto) | ✅ |
+> | Segurança dos dados (loja mostra "Nenhuma coleta de dados") | ✅ |
+> | Lista "Testadores Te Entendo" criada (3 de 12; feedback para o e-mail público) | 🟡 |
 > | Enviar a versão para revisão | ⏳ |
 
 1. Clique em **Criar app** e preencha:
