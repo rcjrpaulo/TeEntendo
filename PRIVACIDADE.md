@@ -50,7 +50,7 @@ Como o app não coleta dados pessoais, não guardamos informações sobre você.
 
 ## Contato
 
-Dúvidas sobre esta política: abra uma "issue" em https://github.com/rcjrpaulo/MinhaVoz/issues ou use o e-mail de contato indicado na página do app na Google Play.
+Dúvidas sobre esta política: abra uma "issue" em https://github.com/rcjrpaulo/TeEntendo/issues ou use o e-mail de contato indicado na página do app na Google Play.
 
 ## Mudanças
 

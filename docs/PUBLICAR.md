@@ -56,7 +56,7 @@ Para gerar o pacote de envio:
 O Console mostra uma lista de tarefas. Estas são as respostas para cada uma.
 
 ### Política de privacidade
-Use o link: `https://github.com/rcjrpaulo/MinhaVoz/blob/main/PRIVACIDADE.md`
+Use o link: `https://github.com/rcjrpaulo/TeEntendo/blob/main/PRIVACIDADE.md`
 > Esse link só funciona com o **repositório público**. Se preferir manter o repositório privado, publique o texto do `PRIVACIDADE.md` em outro endereço público (por exemplo, um Google Sites) e use esse link no Console e no app (constante `PRIVACY_URL` em `MainActivity.kt`).
 
 ### Acesso ao app

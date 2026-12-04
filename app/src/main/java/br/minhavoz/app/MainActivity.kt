@@ -1477,8 +1477,8 @@ class MainActivity : Activity() {
 
     companion object {
         private const val ARASAAC_CREDIT = "Símbolos: Sergio Palao. Origem: ARASAAC (arasaac.org). Licença: CC BY-NC-SA. Propriedade: Governo de Aragão (Espanha)."
-        const val PRIVACY_URL = "https://github.com/rcjrpaulo/MinhaVoz/blob/main/PRIVACIDADE.md"
-        const val SOURCE_URL = "https://github.com/rcjrpaulo/MinhaVoz"
+        const val PRIVACY_URL = "https://github.com/rcjrpaulo/TeEntendo/blob/main/PRIVACIDADE.md"
+        const val SOURCE_URL = "https://github.com/rcjrpaulo/TeEntendo"
         private const val REQ_IMAGE = 10
         private const val REQ_MIC = 11
         private val EMOJIS = listOf(

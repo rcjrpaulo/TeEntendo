@@ -53,7 +53,7 @@ Usa a voz do Android, e você pode escolher outras vozes nas configurações do 
 Ideal para famílias, terapeutas, fonoaudiólogos e professores.
 
 Créditos: símbolos pictográficos de Sergio Palao. Origem: ARASAAC (arasaac.org). Licença: CC BY-NC-SA. Propriedade: Governo de Aragão (Espanha).
-Código aberto: github.com/rcjrpaulo/MinhaVoz
+Código aberto: github.com/rcjrpaulo/TeEntendo
 ```
 
 ## Notas da versão (primeira publicação)

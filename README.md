@@ -4,6 +4,8 @@ App Android **gratuito** de comunicação alternativa (prancha de CAA) para **ta
 
 Não tem anúncios, compras nem cadastro, e não coleta dados. Veja a [política de privacidade](PRIVACIDADE.md).
 
+📋 **[Status do projeto: o que foi feito e o que falta](docs/STATUS.md)** · 🚀 **[Como publicar na Play Store](docs/PUBLICAR.md)**
+
 Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a frase com a voz do Android em português ou com uma gravação feita por você.
 
 ![Tela inicial do app, aba Botões](docs/img/01-botoes.png)
