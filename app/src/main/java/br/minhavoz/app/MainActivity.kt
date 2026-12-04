@@ -26,6 +26,9 @@ import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.text.method.LinkMovementMethod
+import android.text.util.Linkify
+import android.window.OnBackInvokedDispatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -79,6 +82,7 @@ class MainActivity : Activity() {
     private lateinit var lockButton: TextView
     private lateinit var focusButton: TextView
     private lateinit var pinButton: TextView
+    private lateinit var aboutButton: TextView
 
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val settings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
@@ -109,6 +113,7 @@ class MainActivity : Activity() {
         phraseCards = store.load(CardStore.KEY_PHRASES)
         tab = settings.getInt("tab", 0)
         buildUi()
+        registerBackHandler()
         initTts()
     }
 
@@ -156,6 +161,17 @@ class MainActivity : Activity() {
             visibility = View.GONE
             setOnClickListener { togglePin() }
         }
+        aboutButton = TextView(this).apply {
+            text = "ℹ️"
+            textSize = 26f
+            gravity = Gravity.CENTER
+            setPadding(dp(14), 0, dp(14), 0)
+            background = rounded(Color.parseColor("#EEEEEE"), dp(16).toFloat())
+            visibility = View.GONE
+            contentDescription = "Sobre o app"
+            setOnClickListener { showAbout() }
+        }
+        topBar.addView(aboutButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
         topBar.addView(pinButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
         topBar.addView(focusButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)).apply { marginEnd = dp(12) })
         topBar.addView(lockButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(76)))
@@ -415,6 +431,7 @@ class MainActivity : Activity() {
     private fun refreshTopBar() {
         focusButton.visibility = if (editMode) View.VISIBLE else View.GONE
         pinButton.visibility = if (editMode) View.VISIBLE else View.GONE
+        aboutButton.visibility = if (editMode) View.VISIBLE else View.GONE
         val pinned = isPinned()
         pinButton.text = if (pinned) "🔓 Destravar app" else "📌 Travar app"
         pinButton.setTextColor(if (pinned) Color.WHITE else Color.parseColor("#3E2723"))
@@ -474,10 +491,53 @@ class MainActivity : Activity() {
         }
     }
 
+    // Fora do modo edição o "voltar" não faz nada (a criança não fecha o app sem querer).
+    // Android 13+ usa OnBackInvokedCallback (obrigatório com targetSdk 36); versões antigas, onBackPressed.
+    private fun registerBackHandler() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+                if (editMode) exitEditMode()
+            }
+        }
+    }
+
     @Deprecated("Back is disabled outside edit mode so a child can't close the app by accident")
     override fun onBackPressed() {
         if (editMode) exitEditMode()
-        // Fora do modo edição o "voltar" não faz nada: use o botão Início do tablet para sair.
+    }
+
+    private fun appVersion(): String = runCatching {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+    }.getOrDefault("")
+
+    /** Tela "Sobre": versão, privacidade, créditos e licenças (exigido pela licença ARASAAC e pela Play Store). */
+    private fun showAbout() {
+        val text = TextView(this).apply {
+            textSize = 17f
+            setTextColor(Color.parseColor("#3E2723"))
+            setPadding(dp(24), dp(8), dp(24), dp(8))
+            setLineSpacing(0f, 1.15f)
+            text = buildString {
+                append("${getString(R.string.app_name)} — versão ${appVersion()}\n\n")
+                append("App gratuito de comunicação alternativa (CAA). Sem anúncios, sem compras e sem cadastro.\n\n")
+                append("PRIVACIDADE\n")
+                append("Botões, fotos e gravações ficam só neste tablet. O app não coleta nem envia dados pessoais. ")
+                append("A busca de símbolos envia apenas a palavra buscada ao ARASAAC para trazer as imagens.\n")
+                append("Política de privacidade: $PRIVACY_URL\n\n")
+                append("CRÉDITOS\n")
+                append("Símbolos pictográficos: Sergio Palao. Origem: ARASAAC (https://arasaac.org). ")
+                append("Licença: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR). ")
+                append("Propriedade: Governo de Aragão (Espanha).\n\n")
+                append("Código-fonte: $SOURCE_URL")
+            }
+            Linkify.addLinks(this, Linkify.WEB_URLS)
+            movementMethod = LinkMovementMethod.getInstance()
+        }
+        AlertDialog.Builder(this)
+            .setTitle("ℹ️ Sobre")
+            .setView(ScrollView(this).apply { addView(text) })
+            .setPositiveButton("Fechar", null)
+            .show()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -735,7 +795,7 @@ class MainActivity : Activity() {
         val turnOn = !(focusEnabled() && hasDndAccess())
         settings.edit().putBoolean("focus", turnOn).apply()
         if (turnOn && !hasDndAccess()) {
-            Toast.makeText(this, "Encontre \"Minha Voz\" na lista e permita o acesso ao Não perturbe", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Encontre \"Te Entendo\" na lista e permita o acesso ao Não perturbe", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             return
         }
@@ -1417,6 +1477,8 @@ class MainActivity : Activity() {
 
     companion object {
         private const val ARASAAC_CREDIT = "Símbolos: Sergio Palao. Origem: ARASAAC (arasaac.org). Licença: CC BY-NC-SA. Propriedade: Governo de Aragão (Espanha)."
+        const val PRIVACY_URL = "https://github.com/rcjrpaulo/MinhaVoz/blob/main/PRIVACIDADE.md"
+        const val SOURCE_URL = "https://github.com/rcjrpaulo/MinhaVoz"
         private const val REQ_IMAGE = 10
         private const val REQ_MIC = 11
         private val EMOJIS = listOf(

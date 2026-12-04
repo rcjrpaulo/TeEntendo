@@ -10,3 +10,7 @@ captures/
 *.apk
 *.keystore
 *.jks
+
+# Assinatura de release (fica fora do Git)
+keystore.properties
+*.aab

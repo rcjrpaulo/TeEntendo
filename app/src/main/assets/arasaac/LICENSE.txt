@@ -1,0 +1,7 @@
+Os pictogramas desta pasta NÃO estão sob a licença GPL do código do app.
+
+Símbolos pictográficos: Sergio Palao.
+Origem: ARASAAC (https://arasaac.org).
+Licença: Creative Commons BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Propriedade: Governo de Aragão (Espanha).
+Uso permitido apenas sem fins comerciais, com crédito e mantendo a mesma licença.

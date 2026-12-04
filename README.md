@@ -1,6 +1,8 @@
-# Minha Voz
+# Te Entendo
 
-App Android de comunicação alternativa (prancha de CAA) para tablet, feito para o **Xiaomi Redmi Pad SE**.
+App Android **gratuito** de comunicação alternativa (prancha de CAA) para **tablets**. Foi criado e testado no **Xiaomi Redmi Pad SE**.
+
+Não tem anúncios, compras nem cadastro, e não coleta dados. Veja a [política de privacidade](PRIVACIDADE.md).
 
 Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a frase com a voz do Android em português ou com uma gravação feita por você.
 
@@ -26,9 +28,11 @@ Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a fra
 
 ## 1. Instalar e atualizar
 
-1. Baixe o arquivo `MinhaVoz-x.y.apk` no tablet.
+1. Baixe o arquivo `TeEntendo-x.y.apk` no tablet.
 2. Toque no arquivo. Se o Android pedir, permita **"Instalar apps desconhecidos"** para o navegador ou para o Drive.
 3. Para atualizar, instale a versão nova por cima da antiga. **Não desinstale antes**, porque desinstalar apaga os botões, as fotos e as gravações.
+
+> **Quem usava a versão 1.5 ou anterior ("Minha Voz"):** a partir da 1.6 o app se chama **Te Entendo** e é instalado como **um app novo**, ao lado do antigo. Os botões personalizados no Minha Voz não passam sozinhos para o Te Entendo. Depois de refazer o que precisar, desinstale o Minha Voz.
 
 ---
 
@@ -84,7 +88,11 @@ No modo edição:
 
 - cada botão ganha um ✏️, e tocar nele abre o editor;
 - as casas vazias aparecem com **＋**, e tocar numa delas cria um botão novo ali;
-- aparecem no topo os botões **📌 Travar app** e **🔔 Sem notificações**.
+- aparecem no topo os botões **ℹ️ Sobre**, **📌 Travar app** e **🔔 Sem notificações**.
+
+O **ℹ️ Sobre** mostra a versão do app, o resumo de privacidade e os créditos dos símbolos.
+
+![Tela Sobre: versão, privacidade, créditos ARASAAC e link do código](docs/img/17-sobre.png)
 
 ![Modo edição na aba Botões: lápis nos botões, casa vazia com + e os botões Travar app e Sem notificações no topo](docs/img/04-edicao.png)
 
@@ -176,7 +184,7 @@ O app usa a voz de leitura do próprio Android. Para trocar de voz (masculina, f
 
 ![Vozes de português (Brasil), com a Voz II escolhida](docs/img/16-voz-escolher.png)
 
-**Passo 5.** Feche e abra o Minha Voz de novo para ele usar a voz nova.
+**Passo 5.** Feche e abra o Te Entendo de novo para ele usar a voz nova.
 
 ---
 
@@ -187,13 +195,13 @@ Este recurso esconde as notificações (WhatsApp, YouTube e outras) **enquanto o
 **Na primeira vez:**
 
 1. Entre no modo edição (segure o 🔒) e toque em **🔔 Sem notificações: DESLIGADO**.
-2. O Android abre a lista **Acesso aos modos** (em alguns aparelhos, "Acesso ao Não perturbe"). Role até o fim e toque em **Minha Voz**.
+2. O Android abre a lista **Acesso aos modos** (em alguns aparelhos, "Acesso ao Não perturbe"). Role a lista e toque em **Te Entendo**.
 
-   ![Lista Acesso aos modos, com Minha Voz no fim](docs/img/08-nao-perturbe-acesso.png)
+   ![Lista Acesso aos modos, onde Te Entendo aparece mais abaixo](docs/img/08-nao-perturbe-acesso.png)
 
 3. Ligue a chave e confirme em **Permitir**.
 
-   ![Confirmação "Permitir que Minha Voz tenha acesso aos modos?"](docs/img/09-nao-perturbe-permitir.png)
+   ![Confirmação "Permitir que Te Entendo tenha acesso aos modos?"](docs/img/09-nao-perturbe-permitir.png)
 
 4. Volte ao app (botão Voltar do Android), entre de novo no modo edição e confira se o botão está **🔕 Sem notificações: LIGADO**, em roxo.
 
@@ -227,7 +235,8 @@ Este recurso usa a **fixação de tela** do Android. Com o app travado, os botõ
 ## 12. Outros comportamentos
 
 - **Tela cheia:** as barras do Android ficam escondidas.
-- **Sempre na horizontal:** o app não gira a tela.
+- **Sempre na horizontal:** o app não gira a tela, nem no Android 16 ou mais novo.
+- **Só para tablets:** em celular os botões ficariam pequenos demais, então a Play Store não oferece o app para celulares.
 - **Tela sempre ligada:** a tela não apaga enquanto o app está aberto.
 - **Botão Voltar desativado** fora do modo edição, para a criança não fechar o app sem querer.
 - **Tudo fica no tablet:** os botões, as fotos e as gravações ficam só no aparelho e nada é enviado para a internet. A única exceção é a busca de símbolos, que consulta o site do ARASAAC.
@@ -241,9 +250,11 @@ Este recurso usa a **fixação de tela** do Android. Com o app travado, os botõ
 Requer JDK 17 e Android SDK (compileSdk 36).
 
 ```sh
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug     # APK de teste: app/build/outputs/apk/debug/app-debug.apk
+./gradlew bundleRelease     # pacote da Play Store, assinado: app/build/outputs/bundle/release/app-release.aab
 ```
+
+A assinatura de release lê `keystore.properties`, que fica **fora do Git**. Veja **[docs/PUBLICAR.md](docs/PUBLICAR.md)**: é o passo a passo completo para publicar na Google Play, com as respostas para cada formulário do Console. Os textos e as imagens da loja estão em [`docs/play-store/`](docs/play-store).
 
 ### Código
 
@@ -252,6 +263,8 @@ Requer JDK 17 e Android SDK (compileSdk 36).
 - `app/src/main/assets/arasaac/`: símbolos padrão que vêm com o app.
 - `docs/img/`: prints usados neste README.
 
-## Créditos
+## Licença e créditos
 
-Símbolos pictográficos: Sergio Palao. Origem: [ARASAAC](https://arasaac.org). Licença: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR). Propriedade: Governo de Aragão (Espanha). Por causa dessa licença, o app não pode ser vendido com esses símbolos.
+- **Código:** [GPL-3.0](LICENSE).
+
+- **Símbolos** (`app/src/main/assets/arasaac/`): Sergio Palao. Origem: [ARASAAC](https://arasaac.org). Licença: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR). Propriedade: Governo de Aragão (Espanha). Por causa dessa licença, o app não pode ser vendido com esses símbolos.
