@@ -30,7 +30,7 @@ Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a fra
 
 ## 1. Instalar e atualizar
 
-1. Baixe o arquivo `TeEntendo-x.y.apk` no tablet.
+1. Baixe o arquivo `TeEntendo-x.y.apk` no tablet (ou no celular).
 2. Toque no arquivo. Se o Android pedir, permita **"Instalar apps desconhecidos"** para o navegador ou para o Drive.
 3. Para atualizar, instale a versão nova por cima da antiga. **Não desinstale antes**, porque desinstalar apaga os botões, as fotos e as gravações.
 
@@ -144,6 +144,10 @@ Para buscar outros símbolos (essa busca **precisa de internet**):
 
 ![Busca de símbolos ARASAAC pela palavra "Dor"](docs/img/06-simbolos.png)
 
+**Créditos.** Os símbolos são do autor Sergio Palao, vêm do ARASAAC e pertencem ao Governo de Aragão (Espanha), sob a licença [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR). O app mostra esses créditos de duas formas: numa linha pequena no editor e na busca de símbolos, e completos na tela **ℹ️ Sobre** (modo edição → ℹ️), que também tem os links da política de privacidade e do código-fonte.
+
+<img src="docs/img/17-creditos.png" width="480" alt="Tela Sobre do app, com a versão, a privacidade e os créditos do ARASAAC">
+
 ---
 
 ## 8. Gravar a sua voz num botão
@@ -155,9 +159,9 @@ Muitas crianças respondem melhor a uma voz conhecida do que à voz do robô.
 3. Fale a frase e toque em **⏹ Parar**.
 4. Toque em **▶ Ouvir** para conferir e depois em **Salvar**.
 
-Depois disso, o botão toca a gravação em vez da voz do tablet. Para voltar à voz do tablet, use **Apagar gravação**.
+Depois disso, o botão toca a gravação em vez da voz do aparelho. Para voltar à voz do aparelho, use **Apagar gravação**.
 
-Na aba Frases, a frase é falada palavra por palavra. As palavras com gravação usam a gravação, e as outras usam a voz do tablet.
+Na aba Frases, a frase é falada palavra por palavra. As palavras com gravação usam a gravação, e as outras usam a voz do aparelho.
 
 ---
 
