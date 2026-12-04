@@ -45,10 +45,8 @@ Para gerar o pacote de envio:
 >
 > **Verificações:**
 > - [x] Aparelho Android (app Google Play Console no celular)
-> - [ ] Identidade (documentos enviados; aguardando a Google, chega e-mail quando terminar)
-> - [ ] Telefone de contato (só libera depois da identidade: Console → "Mais detalhes" → código por SMS)
->
-> O botão **Criar app** só fica disponível depois dessas verificações.
+> - [x] Identidade (aprovada)
+> - [x] Telefone de contato
 
 **Por que conta pessoal:** a conta de organização exige número D-U-N-S, e o cadastro D&B da empresa ainda tem o endereço antigo. Como o Te Entendo é grátis, a conta pessoal não expõe endereço. Apps pagos no futuro devem ir para uma conta de **organização** da empresa, depois de atualizar o endereço e o D-U-N-S. Se fizer sentido, o Te Entendo pode ser transferido para ela depois.
 
@@ -63,6 +61,20 @@ Como foi feito, para referência:
 ---
 
 ## 2. Criar o app no Console
+
+> ✅ **App criado em 04/12/2026** (ID `4974270259907758058`).
+>
+> | Etapa | Status |
+> |---|---|
+> | Política de privacidade, anúncios (não), login (não), ID de publicidade (não), app governamental (não), recursos financeiros (nenhum), saúde (nenhum) | ✅ |
+> | Categoria **Educação** + e-mail e site de contato | ✅ |
+> | Página da loja: textos, ícone, destaque, 4 prints de celular e 6 de tablet (7" e 10") | ✅ |
+> | Teste fechado "Alpha": país **Brasil** + versão 10 (1.9) enviada como **rascunho** | ✅ |
+> | Classificação de conteúdo (IARC) | ⏳ |
+> | Público-alvo (depende da classificação) | ⏳ |
+> | Segurança dos dados (rascunho pronto; só salva depois do público-alvo) | ⏳ |
+> | Lista de 12+ testadores | ⏳ |
+> | Enviar a versão para revisão | ⏳ |
 
 1. Clique em **Criar app** e preencha:
    - **Nome do app:** `Te Entendo: CAA para Autismo` (28 caracteres).
@@ -135,7 +147,7 @@ Os textos prontos estão em [`docs/play-store/textos-da-loja.md`](play-store/tex
 |---|---|
 | Ícone (512×512) | `docs/play-store/icone-512.png` |
 | Recurso gráfico (1024×500) | `docs/play-store/destaque-1024x500.png` |
-| Capturas de **tablet de 7"** e **de 10"** | `docs/play-store/screenshots/*.png` (1920×1200) |
+| Capturas de **tablet de 7"** e **de 10"** | `docs/play-store/screenshots-tablet-16x9/*.png` (1920×1080; a Play só aceita 16:9 ou 9:16, então são os prints de `screenshots/` com faixas laterais) |
 | Capturas de tela do **telefone** (mínimo 2) | `docs/play-store/screenshots-celular/*.png` (1080×1920) |
 
 > Desde a versão 1.9 o app funciona em **tablets e celulares**: no tablet fica na horizontal e no celular, em pé, com a grade reorganizada. Em **Alcance e dispositivos → Catálogo de dispositivos**, confira se celulares e tablets aparecem como compatíveis.

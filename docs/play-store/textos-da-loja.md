@@ -45,7 +45,7 @@ Os símbolos usados no mundo todo em comunicação alternativa já vêm no app e
 • Modo edição protegido: só um adulto entra, segurando o cadeado por 2 segundos.
 • Travar app: a criança não consegue sair do app.
 • Sem notificações: esconde as notificações enquanto o app está aberto.
-• Tela cheia, sempre na horizontal e tela sempre ligada.
+• Tela cheia e tela sempre ligada (horizontal no tablet, em pé no celular).
 
 ★ VOZ EM PORTUGUÊS DO BRASIL
 Usa a voz do Android, e você pode escolher outras vozes nas configurações do aparelho, ou gravar a sua.
