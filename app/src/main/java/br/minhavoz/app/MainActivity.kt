@@ -54,11 +54,19 @@ import kotlin.math.min
 class MainActivity : Activity() {
 
     private lateinit var store: CardStore
-    private lateinit var buttonCards: MutableList<Card>
-    private lateinit var phraseCards: MutableList<Card>
+    private lateinit var buttonCards: MutableList<Card?>
+    private lateinit var phraseCards: MutableList<Card?>
     /** 0 = Botões, 1 = Frases */
     private var tab = 0
-    private val cards: MutableList<Card> get() = if (tab == 0) buttonCards else phraseCards
+    /** Folders opened in the current tab (at most one level today). */
+    private val folderPath = mutableListOf<Card>()
+    private val rootSlots: MutableList<Card?> get() = if (tab == 0) buttonCards else phraseCards
+    /** Slots of the level on screen; a null slot is an empty place, so buttons never shift. */
+    private val cards: MutableList<Card?> get() = folderPath.lastOrNull()?.children ?: rootSlots
+    /** Inside a folder, grid position 0 is always the "Voltar" button. */
+    private val offset: Int get() = if (folderPath.isEmpty()) 0 else 1
+    private fun gridCols() = if (tab == 1) 7 else 4
+    private fun gridRows() = if (tab == 1) 3 else 2
     private val sentence = mutableListOf<Card>()
     private lateinit var tabButtons: List<TextView>
     private lateinit var sentenceRow: LinearLayout
@@ -216,7 +224,11 @@ class MainActivity : Activity() {
     }
 
     private fun selectTab(i: Int) {
-        if (i == tab) return
+        if (i == tab) {
+            if (folderPath.isNotEmpty()) goHome()
+            return
+        }
+        folderPath.clear()
         tab = i
         settings.edit().putInt("tab", i).apply()
         stopSound()
@@ -238,7 +250,28 @@ class MainActivity : Activity() {
         if (editMode) refreshTopBar()
     }
 
-    private fun saveCards() = store.save(cards, if (tab == 0) CardStore.KEY_BUTTONS else CardStore.KEY_PHRASES)
+    private fun saveCards() = store.save(rootSlots, if (tab == 0) CardStore.KEY_BUTTONS else CardStore.KEY_PHRASES)
+
+    private fun openFolder(folder: Card) {
+        folderPath.add(folder)
+        relayoutGrid()
+        grid.setSelection(0)
+        if (editMode) refreshTopBar()
+    }
+
+    private fun goBack() {
+        if (folderPath.isNotEmpty()) folderPath.removeAt(folderPath.size - 1)
+        relayoutGrid()
+        grid.setSelection(0)
+        if (editMode) refreshTopBar()
+    }
+
+    private fun goHome() {
+        folderPath.clear()
+        relayoutGrid()
+        grid.setSelection(0)
+        if (editMode) refreshTopBar()
+    }
 
     // ---------------------------------------------------------------- Frase
 
@@ -321,23 +354,13 @@ class MainActivity : Activity() {
         setOnClickListener { onClick() }
     }
 
-    /** Fit two rows on screen in landscape (three in portrait); more cards scroll. */
+    /** Fixed grid per tab (4x2 Botões, 7x3 Frases); extra rows scroll. */
     private fun relayoutGrid() {
         val w = grid.width
         val h = grid.height
         if (w == 0 || h == 0) return
-        val landscape = w > h
-        val count = adapter.count
-        val rows: Int
-        val cols: Int
-        if (tab == 1) {
-            cols = if (landscape) 6 else 4
-            rows = if (landscape) 3 else 5
-        } else {
-            cols = if (landscape) min(4, max(2, count)) else 3
-            val rowsNeeded = max(1, ceil(count / cols.toDouble()).toInt())
-            rows = if (rowsNeeded <= 1) 2 else if (landscape) 2 else 3
-        }
+        val cols = gridCols()
+        val rows = gridRows()
         grid.horizontalSpacing = dp(if (tab == 1) 12 else 16)
         grid.verticalSpacing = dp(if (tab == 1) 12 else 16)
         grid.numColumns = cols
@@ -350,7 +373,7 @@ class MainActivity : Activity() {
             editMode = true
             refreshTopBar()
             relayoutGrid()
-            Toast.makeText(this, "Modo edição: toque num botão para mudar, ou em ＋ para criar", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Modo edição: toque num botão para mudar, ou numa casa ＋ vazia para criar", Toast.LENGTH_LONG).show()
         }
         var wasEditing = false
         lockButton.setOnTouchListener { v, ev ->
@@ -405,7 +428,8 @@ class MainActivity : Activity() {
             lockButton.textSize = 26f
             lockButton.setTextColor(Color.WHITE)
             lockButton.background = rounded(Color.parseColor("#2E7D32"), dp(16).toFloat())
-            spokenView.text = if (tab == 1) "✏️ Editando palavras" else "✏️ Editando botões"
+            spokenView.text = folderPath.lastOrNull()?.let { "✏️ Pasta: ${it.label}" }
+                ?: if (tab == 1) "✏️ Editando palavras" else "✏️ Editando botões"
             spokenView.setTextColor(Color.parseColor("#E65100"))
         } else {
             lockButton.text = "🔒"
@@ -417,20 +441,37 @@ class MainActivity : Activity() {
     }
 
     private fun onCardTap(view: View, position: Int) {
-        if (editMode) {
-            if (position >= cards.size) openEditor(null) else openEditor(cards[position])
+        if (offset == 1 && position == 0) {
+            goBack()
             return
         }
-        val card = cards.getOrNull(position) ?: return
+        val slot = position - offset
+        val card = cards.getOrNull(slot)
+        if (editMode) {
+            Editor(card, slot).show()
+            return
+        }
+        if (card == null) return
         view.animate().cancel()
         view.scaleX = 1f; view.scaleY = 1f
         view.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).withEndAction {
             view.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
         }.start()
+        if (card.isFolder) {
+            spokenView.text = "📁 ${card.label}"
+            speak(card)
+            openFolder(card)
+            return
+        }
         if (tab == 1) addWord(card)
         spokenView.text = listOf(card.emoji.takeIf { !store.imageFile(card.id).exists() } ?: "", card.spokenText)
             .filter { it.isNotBlank() }.joinToString("  ")
         speak(card)
+        // Depois de escolher uma palavra dentro de uma pasta, volta para o início da aba Frases.
+        if (tab == 1 && folderPath.isNotEmpty()) {
+            val opened = folderPath.last()
+            handler.postDelayed({ if (!editMode && folderPath.lastOrNull() === opened) goHome() }, 450)
+        }
     }
 
     @Deprecated("Back is disabled outside edit mode so a child can't close the app by accident")
@@ -441,7 +482,11 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) {
+            hideSystemBars()
+            // A grade muda de tamanho quando as barras do sistema somem: recalcula a altura dos botões.
+            if (::grid.isInitialized) grid.postDelayed({ relayoutGrid() }, 300)
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -457,28 +502,53 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------- Grid adapter
 
     private inner class CardAdapter : BaseAdapter() {
-        override fun getCount() = cards.size + if (editMode) 1 else 0
-        override fun getItem(position: Int): Any? = cards.getOrNull(position)
+        override fun getCount(): Int {
+            val cols = gridCols()
+            val base = cols * gridRows()
+            val used = offset + cards.indexOfLast { it != null } + 1 + if (editMode) 1 else 0
+            val rounded = ((used + cols - 1) / cols) * cols
+            return max(base, rounded)
+        }
+        override fun getItem(position: Int): Any? = cards.getOrNull(position - offset)
         override fun getItemId(position: Int) = position.toLong()
+        override fun areAllItemsEnabled() = false
+        override fun isEnabled(position: Int) =
+            editMode || (offset == 1 && position == 0) || cards.getOrNull(position - offset) != null
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val h = if (cardHeight > 0) cardHeight else dp(240)
-            val card = cards.getOrNull(position)
             val frame = FrameLayout(this@MainActivity)
             frame.layoutParams = AbsListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h)
+            val corner = dp(if (tab == 1) 22 else 28).toFloat()
 
-            if (card == null) {
-                frame.background = rounded(Color.parseColor("#FFFDF7"), dp(28).toFloat(), Color.parseColor("#BCAAA4"), dp(3), dashed = true)
+            if (offset == 1 && position == 0) {
+                frame.background = rounded(Color.parseColor("#CFD8DC"), corner, Color.parseColor("#78909C"), dp(3))
                 frame.addView(TextView(this@MainActivity).apply {
-                    text = if (tab == 1) "＋\nNova palavra" else "＋\nNovo botão"
+                    text = android.text.SpannableString("⬅\nVoltar").apply {
+                        setSpan(android.text.style.RelativeSizeSpan(2.2f), 0, 1, 0)
+                    }
                     gravity = Gravity.CENTER
-                    setTextColor(Color.parseColor("#6D4C41"))
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.12f)
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.parseColor("#263238"))
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.16f)
                 }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 return frame
             }
 
-            frame.background = rounded(card.color, dp(28).toFloat(), darker(card.color), dp(3))
+            val card = cards.getOrNull(position - offset)
+            if (card == null) {
+                if (!editMode) return frame // casa vazia: guarda o lugar sem mostrar nada
+                frame.background = rounded(Color.parseColor("#FFFDF7"), corner, Color.parseColor("#BCAAA4"), dp(3), dashed = true)
+                frame.addView(TextView(this@MainActivity).apply {
+                    text = "＋"
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.parseColor("#A1887F"))
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.3f)
+                }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                return frame
+            }
+
+            frame.background = rounded(card.color, corner, darker(card.color), dp(if (card.isFolder) 5 else 3))
             frame.elevation = dp(3).toFloat()
 
             val col = LinearLayout(this@MainActivity).apply {
@@ -496,6 +566,17 @@ class MainActivity : Activity() {
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.14f)
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             frame.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+
+            if (card.isFolder) {
+                frame.addView(TextView(this@MainActivity).apply {
+                    text = "📁"
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.15f)
+                    setPadding(dp(6), dp(2), dp(6), dp(2))
+                    background = rounded(Color.WHITE, dp(12).toFloat(), Color.parseColor("#9575CD"), dp(2))
+                }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply {
+                    setMargins(dp(8), dp(8), 0, 0)
+                })
+            }
 
             if (editMode) {
                 frame.addView(TextView(this@MainActivity).apply {
@@ -723,10 +804,6 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- Editor
 
-    private fun openEditor(card: Card?) {
-        Editor(card).show()
-    }
-
     @Deprecated("Uses the platform Activity result API to avoid extra dependencies")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -745,10 +822,11 @@ class MainActivity : Activity() {
 
     private enum class FileState { KEEP, NEW, REMOVED }
 
-    private inner class Editor(private val original: Card?) {
+    private inner class Editor(private val original: Card?, private var slot: Int) {
         private val id = original?.id ?: UUID.randomUUID().toString()
         private var emoji = original?.emoji ?: ""
-        private var color = original?.color ?: Palette.colors[cards.size % Palette.colors.size]
+        private var color = original?.color ?: Palette.colors[slot % Palette.colors.size]
+        private var makeFolder = false
         private var imageState = FileState.KEEP
         private var audioState = FileState.KEEP
         private var recorder: MediaRecorder? = null
@@ -831,6 +909,7 @@ class MainActivity : Activity() {
                 })
             }
             imgRow.addView(emojiInput, LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT))
+            imgRow.addView(button("🔎 Símbolos ARASAAC") { openSymbolSearch() })
             imgRow.addView(button("🖼️ Foto da galeria") {
                 @Suppress("DEPRECATION")
                 startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQ_IMAGE)
@@ -858,6 +937,11 @@ class MainActivity : Activity() {
             }
             emojiScroll.addView(emojiRow)
             content.addView(emojiScroll)
+            content.addView(TextView(this@MainActivity).apply {
+                text = ARASAAC_CREDIT
+                textSize = 12f
+                setTextColor(Color.GRAY)
+            })
 
             // Cor
             content.addView(section("Cor"))
@@ -881,12 +965,31 @@ class MainActivity : Activity() {
             })
             content.addView(audioRow)
 
-            // Posição
+            // Pasta (só na aba Frases, no primeiro nível)
+            if (original == null && tab == 1 && folderPath.isEmpty()) {
+                content.addView(section("Pasta"))
+                content.addView(android.widget.CheckBox(this@MainActivity).apply {
+                    text = "📁 Isto é uma pasta (ex.: Comidas) — ao tocar, abre outras palavras"
+                    textSize = 17f
+                    setOnCheckedChangeListener { _, checked -> makeFolder = checked }
+                })
+            }
+            if (original?.isFolder == true) {
+                content.addView(section("Pasta"))
+                content.addView(button("📂 Abrir pasta para editar as palavras dela") {
+                    dialog.dismiss()
+                    openFolder(original)
+                })
+            }
+
+            // Posição: cada botão tem sua casa; mover troca de lugar com a casa vizinha
             if (original != null) {
-                content.addView(section("Posição"))
+                content.addView(section("Posição (troca de lugar com o vizinho)"))
                 val posRow = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
-                posRow.addView(button("◀ Mover para trás") { move(-1) })
-                posRow.addView(button("Mover para frente ▶") { move(+1) })
+                posRow.addView(button("◀ Esquerda") { move(-1) })
+                posRow.addView(button("Direita ▶") { move(+1) })
+                posRow.addView(button("▲ Cima") { move(-gridCols()) })
+                posRow.addView(button("Baixo ▼") { move(+gridCols()) })
                 content.addView(posRow)
             }
 
@@ -894,7 +997,11 @@ class MainActivity : Activity() {
             refreshAudio()
 
             val builder = AlertDialog.Builder(this@MainActivity)
-                .setTitle(if (original == null) "Novo botão" else "Editar botão")
+                .setTitle(when {
+                    original == null -> "Novo botão"
+                    original.isFolder -> "Editar pasta"
+                    else -> "Editar botão"
+                })
                 .setView(ScrollView(this@MainActivity).apply { addView(content) })
                 .setPositiveButton("Salvar", null)
                 .setNegativeButton("Cancelar", null)
@@ -1010,14 +1117,18 @@ class MainActivity : Activity() {
 
         private fun move(delta: Int) {
             val card = original ?: return
-            val i = cards.indexOf(card)
-            val j = i + delta
-            if (i < 0 || j !in cards.indices) return
-            cards.removeAt(i)
-            cards.add(j, card)
+            val list = cards
+            val from = list.indexOfFirst { it === card }
+            val to = from + delta
+            // Dentro de uma pasta a primeira casa é o "Voltar".
+            if (from < 0 || to < 0 || (delta == -1 && (to + offset) % gridCols() == gridCols() - 1) ||
+                (delta == 1 && (to + offset) % gridCols() == 0)) return
+            while (list.size <= to) list.add(null)
+            list[from] = list[to]
+            list[to] = card
+            slot = to
             saveCards()
-            adapter.notifyDataSetChanged()
-            Toast.makeText(this@MainActivity, "Agora é o ${j + 1}º botão", Toast.LENGTH_SHORT).show()
+            relayoutGrid()
         }
 
         private fun save() {
@@ -1047,7 +1158,13 @@ class MainActivity : Activity() {
                 original.emoji = emoji
                 original.color = color
             } else {
-                cards.add(Card(id = id, label = text, phrase = phrase, emoji = emoji, color = color))
+                val list = cards
+                while (list.size <= slot) list.add(null)
+                list[slot] = Card(
+                    id = id, label = text, phrase = phrase, emoji = emoji,
+                    color = if (makeFolder && original == null && color == Palette.colors[slot % Palette.colors.size]) Palette.PASTA else color,
+                    children = if (makeFolder) mutableListOf() else null,
+                )
             }
             saveCards()
             relayoutGrid()
@@ -1058,19 +1175,139 @@ class MainActivity : Activity() {
         private fun confirmDelete() {
             val card = original ?: return
             AlertDialog.Builder(this@MainActivity)
-                .setMessage("Excluir o botão \"${card.label}\"?")
+                .setMessage(if (card.isFolder) "Excluir a pasta \"${card.label}\" e todas as palavras dentro dela?" else "Excluir o botão \"${card.label}\"?")
                 .setPositiveButton("Excluir") { _, _ ->
                     stopRecording(keep = false)
-                    cards.remove(card)
-                    if (sentence.removeAll { it.id == card.id }) refreshSentence()
-                    store.deleteFiles(card.id)
-                    bitmapCache.remove(store.imageFile(card.id).absolutePath)
+                    val list = cards
+                    val i = list.indexOfFirst { it === card }
+                    if (i >= 0) list[i] = null // a casa fica vazia; os outros botões não mudam de lugar
+                    val gone = mutableSetOf<String>()
+                    fun collect(c: Card) { gone.add(c.id); c.children?.filterNotNull()?.forEach { collect(it) } }
+                    collect(card)
+                    if (sentence.removeAll { it.id in gone }) refreshSentence()
+                    store.deleteFiles(card)
+                    bitmapCache.clear()
                     saveCards()
                     relayoutGrid()
                     dialog.dismiss()
                 }
                 .setNegativeButton("Cancelar", null)
                 .show()
+        }
+
+        /** Searches ARASAAC (needs internet) and uses the chosen pictogram as this button's picture. */
+        private fun openSymbolSearch() {
+            val box = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(20), dp(8), dp(20), dp(8))
+            }
+            val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val query = EditText(this@MainActivity).apply {
+                setText(labelInput.text.toString().trim())
+                hint = "Palavra (ex.: água)"
+                textSize = 20f
+                inputType = InputType.TYPE_CLASS_TEXT
+            }
+            row.addView(query, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val status = TextView(this@MainActivity).apply { textSize = 15f; setTextColor(Color.DKGRAY) }
+            val ids = mutableListOf<Int>()
+            val thumbs = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+            val results = GridView(this@MainActivity).apply {
+                numColumns = 5
+                horizontalSpacing = dp(8)
+                verticalSpacing = dp(8)
+                stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            }
+            val gridAdapter = object : BaseAdapter() {
+                override fun getCount() = ids.size
+                override fun getItem(p: Int) = ids[p]
+                override fun getItemId(p: Int) = ids[p].toLong()
+                override fun getView(p: Int, convertView: View?, parent: ViewGroup?): View {
+                    val iv = (convertView as? ImageView) ?: ImageView(this@MainActivity).apply {
+                        layoutParams = AbsListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(130))
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        setPadding(dp(6), dp(6), dp(6), dp(6))
+                        background = rounded(Color.WHITE, dp(12).toFloat(), Color.parseColor("#E0E0E0"))
+                    }
+                    iv.setImageBitmap(thumbs[ids[p]])
+                    return iv
+                }
+            }
+            results.adapter = gridAdapter
+            val pool = java.util.concurrent.Executors.newFixedThreadPool(3)
+            var searchId = 0
+
+            fun search() {
+                val q = query.text.toString().trim()
+                if (q.isEmpty()) return
+                val mine = ++searchId
+                status.text = "Buscando…"
+                ids.clear(); gridAdapter.notifyDataSetChanged()
+                pool.execute {
+                    val found = runCatching {
+                        val enc = java.net.URLEncoder.encode(q.lowercase(), "UTF-8").replace("+", "%20")
+                        val json = httpGet("https://api.arasaac.org/v1/pictograms/br/search/$enc")?.toString(Charsets.UTF_8) ?: "[]"
+                        val arr = org.json.JSONArray(json)
+                        List(min(arr.length(), 30)) { arr.getJSONObject(it).getInt("_id") }
+                    }.getOrNull()
+                    runOnUiThread {
+                        if (mine != searchId) return@runOnUiThread
+                        when {
+                            found == null -> status.text = "Sem internet ou o ARASAAC não respondeu. Tente de novo."
+                            found.isEmpty() -> status.text = "Nada encontrado para \"$q\". Tente outra palavra."
+                            else -> {
+                                status.text = "Toque no símbolo para usar"
+                                ids.addAll(found); gridAdapter.notifyDataSetChanged()
+                                found.forEach { pid ->
+                                    pool.execute {
+                                        val bytes = httpGet("https://static.arasaac.org/pictograms/$pid/${pid}_300.png")
+                                        val bmp = bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                                        if (bmp != null) {
+                                            thumbs[pid] = bmp
+                                            runOnUiThread { if (mine == searchId) gridAdapter.notifyDataSetChanged() }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            row.addView(button("Buscar") { search() })
+            box.addView(row)
+            box.addView(status)
+            box.addView(results, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(420)))
+            box.addView(TextView(this@MainActivity).apply { text = ARASAAC_CREDIT; textSize = 12f; setTextColor(Color.GRAY) })
+
+            val searchDialog = AlertDialog.Builder(this@MainActivity)
+                .setTitle("Símbolos ARASAAC")
+                .setView(box)
+                .setNegativeButton("Fechar", null)
+                .create()
+            results.setOnItemClickListener { _, _, p, _ ->
+                val pid = ids[p]
+                status.text = "Baixando…"
+                pool.execute {
+                    val bytes = httpGet("https://static.arasaac.org/pictograms/$pid/${pid}_500.png")
+                    val ok = bytes != null && BitmapFactory.decodeByteArray(bytes, 0, bytes.size) != null &&
+                        runCatching { store.tempImageFile(id).writeBytes(bytes) }.isSuccess
+                    runOnUiThread {
+                        if (ok) {
+                            bitmapCache.remove(store.tempImageFile(id).absolutePath)
+                            imageState = FileState.NEW
+                            refreshPreview()
+                            searchDialog.dismiss()
+                        } else {
+                            status.text = "Não consegui baixar esse símbolo. Tente de novo."
+                        }
+                    }
+                }
+            }
+            searchDialog.setOnDismissListener { pool.shutdown(); hideSystemBars() }
+            searchDialog.show()
+            searchDialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.75).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+            search()
         }
 
         private fun cleanup() {
@@ -1115,6 +1352,19 @@ class MainActivity : Activity() {
         return bmp
     }
 
+    private fun httpGet(url: String): ByteArray? = try {
+        val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 10000
+        c.readTimeout = 15000
+        try {
+            if (c.responseCode == 200) c.inputStream.use { it.readBytes() } else null
+        } finally {
+            c.disconnect()
+        }
+    } catch (e: Exception) {
+        null
+    }
+
     /** Copies a picked picture into app storage, at most 1024 px and rotated upright. */
     private fun copyScaledImage(uri: Uri, dest: File): Boolean = try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -1138,7 +1388,8 @@ class MainActivity : Activity() {
         val scale = if (longest > 1024) 1024f / longest else 1f
         val m = Matrix().apply { postScale(scale, scale); postRotate(rotation) }
         val out = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, m, true)
-        dest.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        // PNG keeps transparency (symbols, drawings); photos stay JPEG.
+        dest.outputStream().use { out.compress(if (out.hasAlpha()) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 90, it) }
         bitmapCache.remove(dest.absolutePath)
         true
     } catch (e: Exception) {
@@ -1165,6 +1416,7 @@ class MainActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val ARASAAC_CREDIT = "Símbolos: Sergio Palao. Origem: ARASAAC (arasaac.org). Licença: CC BY-NC-SA. Propriedade: Governo de Aragão (Espanha)."
         private const val REQ_IMAGE = 10
         private const val REQ_MIC = 11
         private val EMOJIS = listOf(
