@@ -24,7 +24,8 @@ Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a fra
 10. [Sem notificações (Não perturbe)](#10-sem-notificações-não-perturbe)
 11. [Travar o app](#11-travar-o-app-para-a-criança-não-sair)
 12. [Outros comportamentos](#12-outros-comportamentos)
-13. [Para desenvolvedores](#para-desenvolvedores)
+13. [Sugestões e problemas](#sugestões-e-problemas)
+14. [Para desenvolvedores](#para-desenvolvedores)
 
 ---
 
@@ -36,12 +37,13 @@ Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a fra
 
 ### Tutorial de primeiro uso
 
-Na primeira vez que o app abre, um **passo a passo para o adulto** mostra cada funcionalidade na própria tela do app: a parte explicada fica acesa e o resto escurece. São 17 passos: botões que falam, abas, frases, pastas, modo edição, criar e editar botões, imagem, cor e voz, mudar de lugar e excluir, travar o app, sem notificações, Sobre e ✔ Pronto.
+Na primeira vez que o app abre, um **passo a passo para o adulto** mostra cada funcionalidade na própria tela do app: a parte explicada fica acesa e o resto escurece. São 18 passos: botões que falam, abas, frases, pastas, modo edição, criar e editar botões, imagem, cor e voz, mudar de lugar e excluir, travar o app, sem notificações, Sobre, sugestões e problemas e ✔ Pronto.
 
 - **Próximo ▶** e **◀ Voltar** andam entre os passos. O botão voltar do aparelho também volta um passo.
 - **Pular** fecha o tutorial a qualquer momento.
 - Enquanto o tutorial está aberto, os toques no app ficam bloqueados: nada muda sem querer.
 - Para ver de novo: segure o 🔒, toque em **ℹ️** e depois em **❓ Ver tutorial**.
+- Um dos passos mostra como mandar **sugestões e problemas** (veja abaixo).
 - Quem atualiza de uma versão anterior não vê o tutorial sozinho; ele fica disponível no ℹ️ Sobre.
 
 <img src="docs/img/19-tutorial.png" width="640" alt="Tutorial de primeiro uso destacando o botão Sim">
@@ -263,6 +265,16 @@ Este recurso usa a **fixação de tela** do Android. Com o app travado, os botõ
 - **Tela sempre ligada:** a tela não apaga enquanto o app está aberto.
 - **Botão Voltar desativado** fora do modo edição, para a criança não fechar o app sem querer.
 - **Tudo fica no aparelho:** os botões, as fotos e as gravações ficam só no aparelho e nada é enviado para a internet. A única exceção é a busca de símbolos, que consulta o site do ARASAAC.
+
+---
+
+## Sugestões e problemas
+
+Tem uma ideia para melhorar o app ou encontrou um problema (bug)? Escreva para **paulocardosodeveloper@gmail.com**.
+
+No app: segure o 🔒, toque em **ℹ️** e depois em **✉️ Sugestões**. O app de e-mail abre com o endereço, o assunto e a versão do app e do Android já preenchidos, o que ajuda a entender problemas. Nada é enviado até você tocar em Enviar.
+
+Também dá para abrir uma *issue* em https://github.com/rcjrpaulo/TeEntendo/issues.
 
 ---
 

@@ -559,9 +559,12 @@ class MainActivity : Activity() {
                 append("Símbolos pictográficos: Sergio Palao. Origem: ARASAAC (https://arasaac.org). ")
                 append("Licença: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR). ")
                 append("Propriedade: Governo de Aragão (Espanha).\n\n")
+                append("SUGESTÕES E PROBLEMAS\n")
+                append("Tem uma ideia para melhorar o app ou encontrou um problema? Escreva para $CONTACT_EMAIL ")
+                append("ou toque em ✉️ Sugestões, aqui embaixo. Toda opinião ajuda!\n\n")
                 append("Código-fonte: $SOURCE_URL")
             }
-            Linkify.addLinks(this, Linkify.WEB_URLS)
+            Linkify.addLinks(this, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES)
             movementMethod = LinkMovementMethod.getInstance()
         }
         AlertDialog.Builder(this)
@@ -569,7 +572,27 @@ class MainActivity : Activity() {
             .setView(ScrollView(this).apply { addView(text) })
             .setPositiveButton("Fechar", null)
             .setNeutralButton("❓ Ver tutorial") { _, _ -> startTutorial() }
+            .setNegativeButton("✉️ Sugestões") { _, _ -> sendFeedback() }
             .show()
+    }
+
+    /** Abre o app de e-mail com o endereço de contato e a versão do app e do Android já preenchidos (ajuda a entender bugs). */
+    private fun sendFeedback() {
+        val body = buildString {
+            append("Escreva aqui a sua sugestão ou o problema que aconteceu:\n\n\n\n")
+            append("---\nEstas informações ajudam a entender problemas:\n")
+            append("${getString(R.string.app_name)} ${appVersion()} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
+        }
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(CONTACT_EMAIL))
+            putExtra(Intent.EXTRA_SUBJECT, "${getString(R.string.app_name)} ${appVersion()}: sugestão ou problema")
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        try {
+            startActivity(intent)
+        } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, "Nenhum app de e-mail encontrado. Escreva para $CONTACT_EMAIL", Toast.LENGTH_LONG).show()
+        }
     }
 
     // ---------------------------------------------------------------- Tutorial de primeiro uso
@@ -712,6 +735,13 @@ class MainActivity : Activity() {
             TutorialOverlay.Step(
                 "ℹ️ Sobre",
                 "Mostra a versão, a privacidade e os créditos. Também tem o botão para ver este tutorial de novo.",
+                target = { aboutButton },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "💌 Sugestões e problemas",
+                "Sua opinião ajuda a melhorar o app! Para mandar uma sugestão ou contar um problema (bug), abra o ℹ️ Sobre " +
+                    "e toque em ✉️ Sugestões, ou escreva direto para:\n$CONTACT_EMAIL",
                 target = { aboutButton },
                 setup = { tutorialScreen(0, true) },
             ),
@@ -1703,6 +1733,7 @@ class MainActivity : Activity() {
         private const val ARASAAC_CREDIT = "Símbolos: Sergio Palao. Origem: ARASAAC (arasaac.org). Licença: CC BY-NC-SA. Propriedade: Governo de Aragão (Espanha)."
         const val PRIVACY_URL = "https://github.com/rcjrpaulo/TeEntendo/blob/main/PRIVACIDADE.md"
         const val SOURCE_URL = "https://github.com/rcjrpaulo/TeEntendo"
+        const val CONTACT_EMAIL = "paulocardosodeveloper@gmail.com"
         private const val REQ_IMAGE = 10
         private const val REQ_MIC = 11
         private val EMOJIS = listOf(

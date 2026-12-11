@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-**Última atualização:** 4 de dezembro de 2026
+**Última atualização:** 10 de dezembro de 2026
 
 Este é um app gratuito de comunicação alternativa e aumentativa (CAA) para Android. Esta política explica o que acontece com as informações usadas no app.
 
@@ -50,7 +50,9 @@ Como o app não coleta dados pessoais, não guardamos informações sobre você.
 
 ## Contato
 
-Dúvidas sobre esta política: abra uma "issue" em https://github.com/rcjrpaulo/TeEntendo/issues ou use o e-mail de contato indicado na página do app na Google Play.
+Dúvidas sobre esta política, sugestões ou problemas: escreva para **paulocardosodeveloper@gmail.com** ou abra uma "issue" em https://github.com/rcjrpaulo/TeEntendo/issues.
+
+O botão **✉️ Sugestões** (em ℹ️ Sobre) só abre o seu app de e-mail com o endereço, o assunto, a versão do app, a versão do Android e o modelo do aparelho já preenchidos. Você pode ver e apagar esse texto antes de enviar, e nada é enviado sem você tocar em Enviar. O e-mail recebido é usado só para responder e melhorar o app.
 
 ## Mudanças
 
