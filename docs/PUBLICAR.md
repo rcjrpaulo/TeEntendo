@@ -73,7 +73,7 @@ Como foi feito, para referência:
 > | Classificação de conteúdo (IARC): **Livre** | ✅ |
 > | Público-alvo: todas as idades (fora do programa "Aprovado por Professores" por enquanto) | ✅ |
 > | Segurança dos dados (loja mostra "Nenhuma coleta de dados") | ✅ |
-> | Lista "Testadores Te Entendo" criada (3 de 12; feedback para o e-mail público) | 🟡 |
+> | Testadores via Grupo do Google `testadores-te-entendo@googlegroups.com` (qualquer pessoa entra sozinha; membros visíveis só ao dono; boas-vindas com os links). Troca da lista de e-mails para o grupo aprovada em 04/12/2026. Links: grupo https://groups.google.com/g/testadores-te-entendo · opt-in https://play.google.com/apps/testing/br.teentendo.app · loja https://play.google.com/store/apps/details?id=br.teentendo.app | 🟡 |
 > | Enviado para revisão em 04/12/2026 (14 mudanças; o Google diz até 7 dias) | ✅ |
 
 1. Clique em **Criar app** e preencha:
