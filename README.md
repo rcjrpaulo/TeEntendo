@@ -34,6 +34,18 @@ Tem botões grandes com imagem e texto. Ao tocar num botão, o tablet fala a fra
 2. Toque no arquivo. Se o Android pedir, permita **"Instalar apps desconhecidos"** para o navegador ou para o Drive.
 3. Para atualizar, instale a versão nova por cima da antiga. **Não desinstale antes**, porque desinstalar apaga os botões, as fotos e as gravações.
 
+### Tutorial de primeiro uso
+
+Na primeira vez que o app abre, um **passo a passo para o adulto** mostra cada funcionalidade na própria tela do app: a parte explicada fica acesa e o resto escurece. São 17 passos: botões que falam, abas, frases, pastas, modo edição, criar e editar botões, imagem, cor e voz, mudar de lugar e excluir, travar o app, sem notificações, Sobre e ✔ Pronto.
+
+- **Próximo ▶** e **◀ Voltar** andam entre os passos. O botão voltar do aparelho também volta um passo.
+- **Pular** fecha o tutorial a qualquer momento.
+- Enquanto o tutorial está aberto, os toques no app ficam bloqueados: nada muda sem querer.
+- Para ver de novo: segure o 🔒, toque em **ℹ️** e depois em **❓ Ver tutorial**.
+- Quem atualiza de uma versão anterior não vê o tutorial sozinho; ele fica disponível no ℹ️ Sobre.
+
+<img src="docs/img/19-tutorial.png" width="640" alt="Tutorial de primeiro uso destacando o botão Sim">
+
 > **Quem usava a versão 1.5 ou anterior ("Minha Voz"):** a partir da 1.6 o app se chama **Te Entendo** e é instalado como **um app novo**, ao lado do antigo. Os botões personalizados no Minha Voz não passam sozinhos para o Te Entendo. Depois de refazer o que precisar, desinstale o Minha Voz.
 
 ---

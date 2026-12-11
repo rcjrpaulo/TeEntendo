@@ -89,6 +89,9 @@ class MainActivity : Activity() {
     private lateinit var focusButton: TextView
     private lateinit var pinButton: TextView
     private lateinit var aboutButton: TextView
+    private lateinit var tabsRow: LinearLayout
+    private lateinit var screen: FrameLayout
+    private var tutorial: TutorialOverlay? = null
 
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val settings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
@@ -123,6 +126,7 @@ class MainActivity : Activity() {
         buildUi()
         registerBackHandler()
         initTts()
+        if (shouldAutoShowTutorial()) screen.post { startTutorial() }
     }
 
     // ---------------------------------------------------------------- UI
@@ -200,7 +204,7 @@ class MainActivity : Activity() {
         root.addView(editBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         // Abas
-        val tabsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         tabButtons = listOf("💬  Botões", "🧩  Frases").mapIndexed { i, title ->
             TextView(this).apply {
                 text = title
@@ -255,7 +259,9 @@ class MainActivity : Activity() {
             if (r - l != or - ol || b - t != ob - ot) grid.post { relayoutGrid() }
         }
 
-        setContentView(root)
+        // A tela fica dentro de um FrameLayout para o tutorial poder ser desenhado por cima.
+        screen = FrameLayout(this).apply { addView(root) }
+        setContentView(screen)
         refreshTopBar()
         refreshTabs()
         refreshSentence()
@@ -521,14 +527,14 @@ class MainActivity : Activity() {
     private fun registerBackHandler() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
-                if (editMode) exitEditMode()
+                if (tutorial != null) tutorial?.previous() else if (editMode) exitEditMode()
             }
         }
     }
 
     @Deprecated("Back is disabled outside edit mode so a child can't close the app by accident")
     override fun onBackPressed() {
-        if (editMode) exitEditMode()
+        if (tutorial != null) tutorial?.previous() else if (editMode) exitEditMode()
     }
 
     private fun appVersion(): String = runCatching {
@@ -562,7 +568,175 @@ class MainActivity : Activity() {
             .setTitle("ℹ️ Sobre")
             .setView(ScrollView(this).apply { addView(text) })
             .setPositiveButton("Fechar", null)
+            .setNeutralButton("❓ Ver tutorial") { _, _ -> startTutorial() }
             .show()
+    }
+
+    // ---------------------------------------------------------------- Tutorial de primeiro uso
+
+    /** Abre sozinho só numa instalação nova; quem atualizou de uma versão antiga vê pelo ℹ️ Sobre. */
+    private fun shouldAutoShowTutorial(): Boolean {
+        if (settings.getBoolean("tutorialDone", false)) return false
+        return runCatching {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            info.firstInstallTime == info.lastUpdateTime
+        }.getOrDefault(false)
+    }
+
+    private fun gridCell(position: Int): View? = grid.getChildAt(position - grid.firstVisiblePosition)
+
+    /** Deixa a tela no estado que o passo do tutorial explica (funciona indo para frente ou para trás). */
+    private fun tutorialScreen(t: Int, edit: Boolean, spoken: String = "", demoSentence: Boolean = false) {
+        stopSound()
+        folderPath.clear()
+        tab = t
+        editMode = edit
+        sentence.clear()
+        if (demoSentence) {
+            val words = phraseCards.filterNotNull().filter { !it.isFolder }
+            val demo = listOf("Eu", "Quero").mapNotNull { l -> words.firstOrNull { it.label == l } }
+            (if (demo.size == 2) demo else words.take(2)).forEach { sentence.add(it) }
+            phraseCards.firstOrNull { it?.isFolder == true }?.children?.firstOrNull { it != null }?.let { sentence.add(it) }
+        }
+        refreshTabs()
+        refreshSentence()
+        refreshTopBar()
+        if (!edit) spokenView.text = spoken
+        relayoutGrid()
+        grid.setSelection(0)
+    }
+
+    private fun startTutorial() {
+        if (tutorial != null) return
+        val startTab = tab
+        val example = buttonCards.firstOrNull { it != null && it.phrase.isNotBlank() } ?: buttonCards.firstOrNull { it != null }
+        val exampleText = example?.let { "${it.label}, o app fala \"${it.spokenText}\"" } ?: "o app fala a mensagem dele"
+        val steps = listOf(
+            TutorialOverlay.Step(
+                "Bem-vindo ao Te Entendo! 👋",
+                "Este passo a passo é para o adulto que vai preparar o app. Você vai ver como a criança usa cada parte " +
+                    "e como deixar tudo do jeito dela.\n\nDá para rever o tutorial quando quiser, no botão ℹ️ Sobre.",
+                setup = { tutorialScreen(0, false) },
+            ),
+            TutorialOverlay.Step(
+                "Botões que falam 💬",
+                "Na aba Botões ficam as mensagens prontas. Quando a criança toca num botão, o app fala a mensagem em voz alta. " +
+                    "Por exemplo: ao tocar em $exampleText.",
+                target = { gridCell(0) },
+                setup = { tutorialScreen(0, false) },
+            ),
+            TutorialOverlay.Step(
+                "O que foi falado aparece aqui",
+                "Depois de cada toque, o texto falado fica escrito no alto da tela. Assim quem está perto também consegue ler.",
+                target = { topBar },
+                setup = { tutorialScreen(0, false, spoken = example?.let { "${it.emoji}  ${it.spokenText}" } ?: "") },
+            ),
+            TutorialOverlay.Step(
+                "Duas abas",
+                "💬 Botões: mensagens prontas, uma por toque.\n🧩 Frases: palavras para montar frases.\n\n" +
+                    "Toque na aba para trocar. O app lembra a última aba usada.",
+                target = { tabsRow },
+                setup = { tutorialScreen(0, false) },
+            ),
+            TutorialOverlay.Step(
+                "Montar frases 🧩",
+                "Na aba Frases, cada palavra tocada entra na frase e é falada. As palavras principais ficam sempre no mesmo lugar, " +
+                    "para a criança aprender onde cada uma está.",
+                target = { gridCell(0) },
+                setup = { tutorialScreen(1, false) },
+            ),
+            TutorialOverlay.Step(
+                "Pastas 📁",
+                "Botões com 📁 são pastas: Comidas, Sentimentos, Lugares, Pessoas e Brinquedos. Ao tocar, a pasta abre mais palavras. " +
+                    "Depois de escolher uma palavra, o app volta sozinho para o início. O botão ⬅ Voltar também volta.",
+                target = { phraseCards.indexOfFirst { it?.isFolder == true }.takeIf { it >= 0 }?.let { gridCell(it) } ?: grid },
+                setup = { tutorialScreen(1, false) },
+            ),
+            TutorialOverlay.Step(
+                "A frase montada",
+                "As palavras escolhidas aparecem nesta faixa.\n${if (compact) "▶" else "▶ Falar"}: fala a frase inteira (tocar na faixa também fala).\n" +
+                    "⌫ apaga a última palavra.\n🗑 apaga a frase toda.",
+                target = { sentenceRow },
+                setup = { tutorialScreen(1, false, demoSentence = true) },
+            ),
+            TutorialOverlay.Step(
+                "Modo edição: segure o 🔒",
+                "Para mudar os botões, segure o cadeado 🔒 por 2 segundos. Um toque rápido não faz nada, então a criança não muda " +
+                    "nada sem querer. Fora do modo edição, o botão Voltar do aparelho também não fecha o app.",
+                target = { lockButton },
+                setup = { tutorialScreen(0, false) },
+            ),
+            TutorialOverlay.Step(
+                "Editar um botão ✏️",
+                "No modo edição, toque num botão para abrir o editor. Lá você muda o texto do botão e o que ele vai falar " +
+                    "(ex.: o botão \"Água\" pode falar \"Quero água\").",
+                target = { gridCell(0) },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "Criar um botão ＋",
+                "As casas com ＋ estão vazias. Toque numa delas para criar um botão novo. Na aba Frases, o botão novo também pode " +
+                    "virar uma pasta 📁.",
+                target = { (buttonCards.indexOfFirst { it == null }.takeIf { it >= 0 } ?: buttonCards.size).let { gridCell(it) } },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "Imagem, cor e voz 🎨",
+                "No editor de cada botão:\n" +
+                    "• Imagem: escolha um emoji, busque um símbolo 🔎 ARASAAC (precisa de internet) ou use uma 🖼️ foto da galeria. " +
+                    "Fotos de coisas e pessoas da casa ajudam muito.\n" +
+                    "• Cor: toque numa bolinha.\n" +
+                    "• Som: 🎤 Gravar minha voz troca a voz do aparelho pela sua. ▶ Ouvir testa como vai ficar.",
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "Mudar de lugar ou excluir",
+                "Também no editor: ◀ ▶ ▲ ▼ trocam o botão de lugar com o vizinho, e 🗑 Excluir apaga o botão. " +
+                    "Excluir deixa a casa vazia: os outros botões continuam onde estavam.\n\nToque em Salvar para guardar as mudanças.",
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "📌 Travar app",
+                "Fixa a tela: a criança não consegue sair do app nem abrir outros. Para destravar, segure o 🔒 e toque em " +
+                    "🔓 Destravar app. Na primeira vez, o Android pode pedir para ativar \"Fixar apps\" nas configurações.",
+                target = { pinButton },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                if (compact) "🔕 Silêncio (sem notificações)" else "🔕 Sem notificações",
+                "Liga o Não perturbe só enquanto o app está aberto, para nenhuma notificação atrapalhar. A voz do app continua " +
+                    "funcionando. Na primeira vez, o Android pede uma permissão.",
+                target = { focusButton },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "ℹ️ Sobre",
+                "Mostra a versão, a privacidade e os créditos. Também tem o botão para ver este tutorial de novo.",
+                target = { aboutButton },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "✔ Pronto",
+                "Quando terminar de editar, toque em ✔ Pronto. O app volta para o modo da criança.",
+                target = { lockButton },
+                setup = { tutorialScreen(0, true) },
+            ),
+            TutorialOverlay.Step(
+                "Tudo pronto! 🎉",
+                "Dica: comece com poucos botões, os mais usados no dia a dia, e acrescente outros aos poucos. " +
+                    "Tudo o que você criar fica salvo só neste aparelho.",
+                setup = { tutorialScreen(0, false) },
+            ),
+        )
+        val overlay = TutorialOverlay(this, steps, compact) { _ ->
+            settings.edit().putBoolean("tutorialDone", true).apply()
+            tutorial?.let { screen.removeView(it) }
+            tutorial = null
+            tutorialScreen(startTab, false)
+        }
+        tutorial = overlay
+        screen.addView(overlay, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        overlay.start()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
