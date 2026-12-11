@@ -23,7 +23,7 @@ O **Te Entendo** (antes chamado "Minha Voz") é um app Android gratuito de comun
 | **1.8** | Nome antigo removido de todo lugar: pacote do código `br.teentendo.app`, pasta do projeto `~/te-entendo` e pasta das chaves `~/te-entendo-chaves`. |
 | **1.9** | **Também funciona em celular**: em pé, grade 2×4 (Botões) e 3×7 (Frases), mesmas casas e ordem do tablet; controles menores, faixa extra no modo edição, editor e busca de símbolos adaptados. O tablet continua igual. |
 | **2.0** | **Tutorial de primeiro uso**: passo a passo para o adulto em 17 passos, com a parte explicada acesa na tela real do app (botões, abas, frases, pastas, modo edição, editor, travar app, sem notificações, Sobre). Abre sozinho numa instalação nova; pode ser pulado e revisto em ℹ️ Sobre → ❓ Ver tutorial. |
-| **2.1** | **Sugestões e problemas**: contato `paulocardosodeveloper@gmail.com` no ℹ️ Sobre, botão ✉️ Sugestões (abre o e-mail com assunto e versão do app/Android preenchidos), passo novo no tutorial (agora 18 passos), seção no README e política de privacidade atualizada. |
+| **2.1** | **Sugestões e problemas**: contato `paulocardosodeveloper@gmail.com` no ℹ️ Sobre, botão ✉️ Sugestões (abre o e-mail com assunto e versão do app/Android preenchidos), passo novo no tutorial (agora 18 passos), seção no README e política de privacidade atualizada. Enviada ao teste fechado (Alpha) da Play em 10/12/2026. |
 
 ### Publicação na Play Store: preparação técnica
 - [x] targetSdk 36, a exigência da Play para apps novos desde 31/08/2026.

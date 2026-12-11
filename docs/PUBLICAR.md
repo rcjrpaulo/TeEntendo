@@ -75,6 +75,7 @@ Como foi feito, para referência:
 > | Segurança dos dados (loja mostra "Nenhuma coleta de dados") | ✅ |
 > | Testadores via Grupo do Google `testadores-te-entendo@googlegroups.com` (qualquer pessoa entra sozinha; membros visíveis só ao dono; boas-vindas com os links). Troca da lista de e-mails para o grupo aprovada em 04/12/2026. Links: grupo https://groups.google.com/g/testadores-te-entendo · opt-in https://play.google.com/apps/testing/br.teentendo.app · loja https://play.google.com/store/apps/details?id=br.teentendo.app | 🟡 |
 > | Enviado para revisão em 04/12/2026 (14 mudanças; o Google diz até 7 dias) | ✅ |
+> | Versão 12 (2.1) enviada ao teste fechado Alpha em 10/12/2026 (tutorial + contato de sugestões), lançamento completo, em revisão | 🟡 |
 
 1. Clique em **Criar app** e preencha:
    - **Nome do app:** `Te Entendo: CAA para Autismo` (28 caracteres).
